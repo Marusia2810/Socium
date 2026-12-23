@@ -3,3 +3,40 @@
 /* Search */
 .search-panel{background:#fff;border:1px solid #eee9e0;padding:22px;box-shadow:0 12px 32px #17283d08}.search-box{display:flex;align-items:center;gap:13px;border:1px solid #d9d2c7;background:#fbfaf7;padding:0 16px;min-height:58px}.search-icon{font-size:27px;color:#947f62;line-height:1}.search-box input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--navy);font:500 15px "DM Sans",sans-serif}.search-box input::placeholder{color:#9a9da0}.search-box kbd{font-size:10px;color:#8a8e90;border:1px solid #ddd6ca;padding:4px 7px;border-radius:3px}.search-tools{display:flex;align-items:center;gap:12px;margin:16px 0 20px;flex-wrap:wrap}.search-filter-label,.search-count{font-size:11px;color:#737a7e}.search-tools select{border:1px solid #ddd6ca;background:#fbfaf7;color:var(--navy);padding:9px 12px;font:12px "DM Sans",sans-serif;max-width:100%}.search-count{margin-left:auto}.search-results{display:grid;gap:9px}.search-result{width:100%;text-align:left;display:grid;gap:9px;padding:17px 18px;border:1px solid #eee9e0;background:#fff;color:var(--navy);transition:.18s}.search-result:hover{border-color:#b5a58d;background:#fbfaf7;transform:translateY(-1px)}.search-result-meta{font-size:9px;letter-spacing:.11em;color:#947f62;text-transform:uppercase}.search-result strong{font:500 17px/1.45 "Playfair Display",serif}.search-result-arrow{font-size:10px;color:#777f83}.search-result mark{background:#eee3ce;color:inherit;padding:0 2px}.search-empty{padding:25px 18px;background:#f4f0e8;color:#727a7f;font-size:13px;line-height:1.7;text-align:center}
 @media(max-width:560px){.search-panel{padding:13px}.search-box{padding:0 11px;gap:9px}.search-box input{font-size:13px}.search-count{margin-left:0;width:100%}.search-result{padding:15px}.search-result strong{font-size:16px}}
+
+/* Scoped editorial layout for the expanded humanities lessons (170–179). */
+.history-lesson{color:var(--ink,#202a34);line-height:1.75;overflow-wrap:break-word}
+.history-lesson .history-tag{display:inline-block;margin:0 0 15px;letter-spacing:.11em;font-size:10px;font-weight:700;color:#786b59}
+.history-lesson .history-question{margin:0 0 26px;padding:17px 20px;border-left:3px solid #627b91;background:#edf0f3;border-radius:0 8px 8px 0;color:#17283d}
+.history-lesson .history-question>strong{display:block;font-size:12px;letter-spacing:.035em}
+.history-lesson .history-question p{margin:5px 0 0;color:#26394d;font-size:16px;line-height:1.55}
+.history-lesson h3{margin:30px 0 15px;padding:0 0 8px;border-bottom:1px solid #ddd6ca;font-family:"Playfair Display",Georgia,serif;font-size:clamp(18px,2.4vw,25px);line-height:1.32;color:var(--navy,#17283d);font-weight:600}
+.history-lesson p,.history-lesson li{color:var(--ink,#202a34);font-size:clamp(15px,1.65vw,17px);line-height:1.72}
+.history-lesson p{margin:0 0 15px}
+.history-lesson ul{padding-left:22px;margin:12px 0 20px}
+.history-lesson li{margin:0 0 9px;padding-left:2px}
+.history-lesson strong{font-weight:700;color:var(--navy,#17283d)}
+.history-lesson .history-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px;margin:18px 0 25px;align-items:start}
+.history-lesson .history-figure{min-width:0;margin:0;padding:14px;background:#fbfaf7;border:1px solid #e3ded5;border-radius:10px;text-align:center}
+.history-lesson .history-figure a{display:block}
+.history-lesson .history-figure img{max-width:100%;height:auto}
+.history-lesson .history-figure figcaption{font-size:13px;line-height:1.55;color:#424e58;margin:12px 0 0;text-align:left}
+.history-lesson .history-figure figcaption span{font-size:11.5px;color:#58636b}
+.history-lesson .history-figure figcaption a{display:inline;color:#345a79;text-decoration:underline;text-underline-offset:2px}
+.history-lesson .history-table{max-width:100%;overflow-x:auto;border:1px solid #d5dce2;border-radius:8px;margin:20px 0 24px;-webkit-overflow-scrolling:touch}
+.history-lesson .history-table table{min-width:550px;width:100%;border-collapse:collapse;font-size:14px;line-height:1.55;background:#fff}
+.history-lesson .history-table th,.history-lesson .history-table td{padding:12px 14px;vertical-align:top;text-align:left;overflow-wrap:normal;border-right:1px solid #dfe4e8;border-bottom:1px solid #dfe4e8;color:#253444}
+.history-lesson .history-table th{color:#fff;background:#293f55;font-weight:600}
+.history-lesson .history-table td:first-child{font-weight:600}
+.history-lesson .history-table tbody tr:nth-child(even){background:#f0f3f5}
+.history-lesson .history-table tr:last-child td{border-bottom:0}
+.history-lesson .history-table th:last-child,.history-lesson .history-table td:last-child{border-right:0}
+.history-lesson .history-sources{padding:15px 18px;border:1px solid #ded9cf;border-radius:8px;background:#fbfaf7}
+.history-lesson .history-sources p{font-size:14px;line-height:1.7;margin-bottom:10px}
+.history-lesson .history-sources p:last-child{margin-bottom:0}
+.history-lesson a{color:#345a79;text-decoration-color:#8b9dae;overflow-wrap:anywhere}
+.history-lesson .history-definitions{margin:28px 0 8px;padding:20px;border:1px solid #c9d2dc;border-left:4px solid #627b91;background:#f4f6f8;border-radius:10px}
+.history-lesson .history-definitions h3{margin:0 0 12px;border:0;padding:0}
+.history-lesson .history-definitions ul{margin:0;padding-left:20px}
+.history-lesson .history-definitions li:last-child{margin-bottom:0}
+@media(max-width:600px){.history-lesson .history-gallery{grid-template-columns:1fr}.history-lesson .history-figure{padding:10px}.history-lesson .history-question,.history-lesson .history-definitions{padding:14px}.history-lesson .history-table th,.history-lesson .history-table td{padding:10px 11px}.history-lesson .history-table table{font-size:13px;min-width:510px}}
