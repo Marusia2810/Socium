@@ -1,3 +1,2 @@
-// Populate only after the backend has been provisioned and its RLS tested.
-// NEVER put a service_role or sb_secret key, password, or personal data here.
-window.SOCIUM_AUTH_CONFIG = Object.freeze({ url: '', publishableKey: '' });
+// Public browser configuration. Never include a service role or secret key.
+window.SOCIUM_AUTH_CONFIG = Object.freeze({"url":"https://wmwmygzyckkveqvyuwoz.supabase.co","publishableKey":"sb_publishable_YtiLXCsuSfwE2cj57OCZGA_fMkb0g1v"});
