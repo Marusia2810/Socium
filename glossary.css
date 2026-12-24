@@ -1,0 +1,45 @@
+/* Isolated dictionary styling, consistent with the academic SOCIUM palette. */
+.glossary-root{--gloss-border:#ded9cf;--gloss-blue:#263d54;--gloss-ink:#17283d;min-width:0}
+.gloss-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--gloss-border);background:#fff;margin:25px 0 20px}
+.gloss-summary div{display:flex;flex-direction:column;gap:4px;padding:20px;align-items:flex-start}
+.gloss-summary div+div{border-left:1px solid var(--gloss-border)}
+.gloss-summary strong{font:500 34px/1 "Playfair Display",serif;color:var(--gloss-ink)}
+.gloss-summary span{font-size:12px;color:#666b6d}
+.gloss-controls{background:#fff;border:1px solid var(--gloss-border);padding:19px;display:grid;gap:16px}
+.gloss-mode{display:flex;gap:4px;flex-wrap:wrap}
+.gloss-mode button,.gloss-alphabet button,.gloss-pagination button,.gloss-ticket-button,.gloss-source,.gloss-reset{font:inherit;cursor:pointer;border:1px solid var(--gloss-border);color:var(--gloss-ink);background:#fff;border-radius:0}
+.gloss-mode button{font-size:13px;font-weight:600;min-height:40px;padding:10px 17px}
+.gloss-mode button[aria-pressed=true],.gloss-alphabet button[aria-pressed=true]{background:var(--gloss-blue);color:#fff;border-color:var(--gloss-blue)}
+.glossary-root label{display:grid;gap:7px;min-width:0;font-size:12px;font-weight:600;color:var(--gloss-ink)}
+.glossary-root input,.glossary-root select{font:inherit;font-weight:400;background:#fff;color:var(--gloss-ink);border:1px solid #d5d0c6;box-sizing:border-box;width:100%;min-width:0;max-width:100%;padding:12px;min-height:42px}
+.gloss-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.8fr);gap:12px}
+.gloss-reset{width:max-content;border:0;text-decoration:underline;text-underline-offset:3px;padding:3px 0;font-size:12px}
+.gloss-alphabet{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 12px}
+.gloss-alphabet[hidden]{display:none}
+.gloss-alphabet button{font-size:12px;font-weight:600;min-width:34px;min-height:34px;padding:6px 9px;background:#fff}
+.gloss-status{color:#626b71;font-size:12px;margin:18px 0 14px;scroll-margin-top:100px}
+.gloss-letter-heading{font:500 28px/1.2 "Playfair Display",serif;color:var(--gloss-ink);border-bottom:1px solid var(--gloss-border);padding:8px 0;margin:23px 0 10px}
+.gloss-term,.gloss-topic{border:1px solid #e3ded5;border-left:3px solid var(--gloss-blue);padding:18px 21px;background:#fff;margin:0 0 9px}
+.gloss-term h3{font:600 19px/1.35 "Playfair Display",serif;color:var(--gloss-ink);margin:0 0 9px}
+.gloss-variant p{font-size:14px;line-height:1.65;color:#303238;margin:0}
+.gloss-variant+.gloss-variant{border-top:1px solid #ebe6dc;margin-top:12px;padding-top:12px}
+.gloss-sources{display:flex;gap:6px 12px;flex-wrap:wrap;margin-top:10px}
+.gloss-source-wrap{display:inline-flex;align-items:center;gap:5px;color:#6b7074;font-size:11px;flex-wrap:wrap}
+.gloss-source{font-size:11px;color:var(--gloss-blue);padding:4px 7px;font-weight:600}
+.gloss-topic{border-left:1px solid #e3ded5;border-top:3px solid var(--gloss-blue);margin-bottom:18px}
+.gloss-topic header{display:flex;align-items:flex-start;gap:14px;justify-content:space-between;margin-bottom:12px}
+.gloss-topic header>div{min-width:0}
+.gloss-topic h2{color:var(--gloss-ink);font:500 23px/1.3 "Playfair Display",serif;margin:6px 0}
+.gloss-meta{font-size:10px;color:#73664f;font-weight:600;line-height:1.5}
+.gloss-ticket-button{white-space:nowrap;min-height:36px;font-size:12px;font-weight:600;padding:8px 12px}
+.gloss-topic dl{margin:0}
+.gloss-topic-definition{border-top:1px solid #ece7df;padding:11px 0;font-size:14px;line-height:1.6;color:#303238}
+.gloss-topic-definition dt{font-weight:700;color:var(--gloss-ink);margin-bottom:3px}
+.gloss-topic-definition dd{margin:0}
+.gloss-pagination{display:flex;justify-content:space-between;align-items:center;gap:9px;margin:22px 0 0;font-size:12px;color:#60676a}
+.gloss-pagination button{padding:10px 12px;min-height:38px;font-weight:600}
+.gloss-pagination button:disabled{opacity:.42;cursor:default}
+.glossary-root button:not(:disabled):hover:not([aria-pressed=true]){background:#f4f6f8}
+.glossary-root button:focus-visible,.glossary-root input:focus-visible,.glossary-root select:focus-visible{outline:2px solid #987d56;outline-offset:3px}
+@media(min-width:851px) and (max-width:1150px){.topbar .edition{display:none}.topbar{gap:12px;padding-left:4%;padding-right:4%}.topbar nav{gap:2px;flex-wrap:wrap;justify-content:flex-end}}
+@media(max-width:640px){.gloss-summary div{padding:12px 9px}.gloss-summary strong{font-size:26px}.gloss-summary span{font-size:10px}.gloss-controls{padding:13px;gap:13px}.gloss-filters{grid-template-columns:minmax(0,1fr)}.gloss-mode button{flex:1;padding:8px 10px}.gloss-term,.gloss-topic{padding:14px 13px}.gloss-letter-heading{font-size:23px}.gloss-topic header{display:block}.gloss-topic h2{font-size:20px}.gloss-ticket-button{margin-top:5px}.gloss-pagination{flex-wrap:wrap}.gloss-pagination span{order:-1;width:100%;text-align:center}}
