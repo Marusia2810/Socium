@@ -18,4 +18,25 @@
 .account-progress-row{margin:17px 0}
 .account-progress-row>div:first-child{display:flex;gap:12px;justify-content:space-between;margin-bottom:8px;font-size:13px;color:var(--navy)}
 .account-progress-row span{white-space:nowrap}
+.account-roster{margin-top:18px}
+.account-roster-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.account-roster-heading h3{margin:0 0 6px}
+.account-roster-heading p{margin:0;color:#626a72;font-size:14px}
+.account-roster-heading .account-outline{white-space:nowrap;cursor:pointer}
+.account-roster-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:22px}
+.account-roster-columns>div{min-width:0}
+.account-roster-columns h4{display:flex;align-items:center;gap:8px;color:var(--navy);font-size:15px;margin:0 0 11px}
+.account-roster-columns h4 span{border:1px solid var(--line);padding:2px 7px;font-size:12px;font-weight:600;background:#fbfaf7}
+.account-roster-list{list-style:none;padding:0;margin:0;border-top:1px solid var(--line);max-height:430px;overflow:auto}
+.account-roster-row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid var(--line);min-width:0}
+.account-roster-person{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+.account-roster-person strong{font-size:14px;color:var(--navy)}
+.account-roster-email,.account-roster-detail{font-size:12px;line-height:1.45;color:#626a72}
+.account-roster-status{flex:0 1 auto;max-width:45%;overflow-wrap:normal;font-size:11px;font-weight:600;line-height:1.35;padding:5px 8px;border-radius:4px;background:#edf0f3;color:#4b5969;text-align:center}
+.account-roster-status.active{background:#e8f1eb;color:#315b43}
+.account-roster-status.waiting{background:#f5efe4;color:#79571e}
+.account-roster p.account-roster-empty{font-size:14px;color:#626a72;padding:10px 0}
+.account-roster p.account-roster-footnote{font-size:12px;line-height:1.5;color:#68717a;margin:15px 0 0}
+@media(max-width:850px){.account-roster-columns{grid-template-columns:1fr;gap:18px}}
+@media(max-width:420px){.account-roster-row{flex-direction:column;gap:7px}.account-roster-status{max-width:100%}}
 @media(max-width:680px){.account-grid{grid-template-columns:1fr}.account-card{padding:18px}}
