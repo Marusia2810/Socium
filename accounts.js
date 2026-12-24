@@ -26,6 +26,7 @@
   const profileTitle = () => member?.display_name || 'Участник';
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
+  const syncChat = () => window.SOCIUM_CHAT?.setAccount({client,phase,id:accountId,role:member?.role,recovery});
   const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',member:'Участник'};
   const rosterStatuses = {joined:'Вошёл в аккаунт',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
@@ -76,6 +77,7 @@
     return '<form id="account-password-form" class="account-form"><label>Новый пароль<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="action" type="submit">Сохранить пароль</button></form>';
   }
   function renderProfile() {
+    syncChat();
     if (!client) {
       shell('06 / PERSONAL SPACE','Мой профиль','Система аккаунтов подготовлена, но ещё не подключена.', '<div class="content-card account-card"><h3>Сервер пока не настроен</h3><p>Твой прежний локальный прогресс сохранён. Личные аккаунты станут доступны после подключения защищённой базы данных.</p><div class="progress-track"><div class="progress-fill" style="width:'+guestProgress().length/213*100+'%"></div></div><p>'+guestProgress().length+' из 213 билетов изучено на этом устройстве</p></div>');
       return;
@@ -104,11 +106,17 @@
     if(canInvite())void loadRoster();
   }
   function rerender() {
+    syncChat();
     if(page === 'profile') renderProfile();
     else if(page === 'subject') oldRender('subject');
     else if(page === 'home') { const count=document.getElementById('completedCount'); if(count)count.textContent=String(progress().length).padStart(2,'0'); }
   }
   render = function(next) {
+    if(next==='chat'&&window.SOCIUM_CHAT){
+      document.getElementById('nav')?.classList.remove('open');
+      window.SOCIUM_CHAT.toggle();
+      return;
+    }
     page = next;
     if(next==='profile') {
       document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='profile'));
@@ -154,6 +162,7 @@
       rerender();
     }
   }
+  syncChat();
   if(client) {
     if(recovery)render('profile');
     client.auth.onAuthStateChange((event,session)=>{
