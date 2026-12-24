@@ -26,6 +26,47 @@
   const profileTitle = () => member?.display_name || 'Участник';
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
+  const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',member:'Участник'};
+  const rosterStatuses = {joined:'Вошёл в аккаунт',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
+  let rosterRequest = 0;
+  const rosterSection = () => '<section class="content-card account-card account-roster"><div class="account-roster-heading"><div><h3>Участники и приглашения</h3><p>Список аккаунтов и история отправленных тобой приглашений.</p></div><button type="button" class="account-outline" data-account-action="roster-refresh">Обновить список</button></div><div id="account-roster-slot" aria-live="polite"></div></section>';
+  function rosterDate(value) {
+    const date=new Date(value);
+    return value&&!Number.isNaN(date.getTime()) ? new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium'}).format(date) : 'Дата неизвестна';
+  }
+  function rosterRow(row,isInvitation) {
+    const status=Object.hasOwn(rosterStatuses,row.status)?row.status:'created';
+    const role=Object.hasOwn(rosterRoles,row.role)?rosterRoles[row.role]:'Участник';
+    const color=['joined','confirmed','accepted'].includes(status)?'active':status==='invited'?'waiting':'neutral';
+    return '<li class="account-roster-row"><div class="account-roster-person"><strong>'+clean(row.display_name||row.email||'Участник')+'</strong>'+
+      (row.display_name&&row.email?'<span class="account-roster-email">'+clean(row.email)+'</span>':'')+
+      '<span class="account-roster-detail">'+clean(role)+(isInvitation?' · Отправлено '+clean(rosterDate(row.sent_at)):'')+'</span></div>'+
+      '<span class="account-roster-status '+color+'">'+clean(rosterStatuses[status])+'</span></li>';
+  }
+  function rosterMarkup(data) {
+    const people=data.participants, invitations=data.invitations;
+    return '<div class="account-roster-columns"><div><h4>Участники <span>'+people.length+'</span></h4>'+
+      (people.length?'<ul class="account-roster-list">'+people.map(row=>rosterRow(row,false)).join('')+'</ul>':'<p class="account-roster-empty">Пока нет других участников.</p>')+
+      '</div><div><h4>Мои приглашения <span>'+invitations.length+'</span></h4>'+
+      (invitations.length?'<ul class="account-roster-list">'+invitations.map(row=>rosterRow(row,true)).join('')+'</ul>':'<p class="account-roster-empty">Ты ещё не отправляла приглашения.</p>')+
+      '</div></div><p class="account-roster-footnote">Статус определяется по данным аккаунта. Отправка приглашения не гарантирует доставку письма.</p>';
+  }
+  async function loadRoster() {
+    const slot=document.getElementById('account-roster-slot');
+    if(!slot||phase!=='member'||page!=='profile'||!canInvite())return;
+    const request=++rosterRequest, run=generation, user=accountId;
+    const current=()=>request===rosterRequest&&run===generation&&user===accountId&&phase==='member'&&page==='profile'&&canInvite()&&document.getElementById('account-roster-slot')===slot;
+    slot.innerHTML='<p class="account-roster-empty" role="status">Загружаем участников и приглашения…</p>';
+    slot.setAttribute('aria-busy','true');
+    try {
+      const {data,error}=await client.functions.invoke('list-participants',{body:{}});
+      if(!current())return;
+      if(error||!Array.isArray(data?.participants)||!Array.isArray(data?.invitations))throw new Error('directory unavailable');
+      slot.innerHTML=rosterMarkup(data);
+    } catch {
+      if(current())slot.innerHTML='<p class="account-error">Не удалось загрузить список. Нажми «Обновить список», чтобы повторить.</p>';
+    } finally {if(current())slot.setAttribute('aria-busy','false');}
+  }
   function messages() {
     return '<div class="account-feedback" aria-live="polite">' +
       (errorText ? '<p class="account-error">'+clean(errorText)+'</p>' : '')+
@@ -59,7 +100,8 @@
     }).join('');
     const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Пригласить участника</h3><p>Укажи почту и имя. Участник самостоятельно задаст пароль по ссылке из письма.</p><form id="account-invite-form" class="account-form"><label>Имя<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></div>' : '';
     const importButton = guestProgress().some(id=>!ids.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
-    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+'<div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div>'+invitationForm+'</div>');
+    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(canInvite()?rosterSection():'')+'<div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div>'+invitationForm+'</div>');
+    if(canInvite())void loadRoster();
   }
   function rerender() {
     if(page === 'profile') renderProfile();
@@ -182,6 +224,7 @@
   document.addEventListener('click',async event=>{
     const control=event.target.closest('[data-account-action]');if(!control||!client)return;
     const action=control.dataset.accountAction;
+    if(action==='roster-refresh'){void loadRoster();return;}
     if(action==='show-reset') {
       const slot=document.getElementById('account-reset-slot');if(slot)slot.innerHTML='<form id="account-reset-form" class="account-form"><label>Почта аккаунта<input name="email" type="email" autocomplete="email" required></label><button class="action" type="submit">Отправить письмо</button></form>';
       return;
