@@ -8,12 +8,14 @@
   const usable = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url || '') &&
     /^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey || '') &&
     typeof window.supabase?.createClient === 'function';
+  // Auth removes the invitation/recovery fragment as it establishes a session.
+  let linkType = new URLSearchParams(location.hash.slice(1)).get('type');
   let client = usable ? window.supabase.createClient(cfg.url, cfg.publishableKey, {
     auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
   }) : null;
-  let page = 'home';
+  let page = ['invite','recovery'].includes(linkType) ? 'profile' : 'home';
   let phase = client ? 'loading' : 'unconfigured';
-  let member = null, accountId = null, email = '', errorText = '', notice = '', recovery = false;
+  let member = null, accountId = null, email = '', errorText = '', notice = '', recovery = ['invite','recovery'].includes(linkType);
   let generation = 0, pending = false;
   const guestProgress = () => {
     try { return [...new Set(JSON.parse(localStorage.getItem('socium-completed') || '[]'))].filter(id => validIds.has(id)); }
@@ -22,6 +24,8 @@
   const clean = value => escapeHTML(String(value ?? ''));
   const progress = () => [...new Set(completed)].filter(id => validIds.has(id));
   const profileTitle = () => member?.display_name || 'Участник';
+  const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
+  const canInvite = () => ['super_admin','admin'].includes(member?.role);
   function messages() {
     return '<div class="account-feedback" aria-live="polite">' +
       (errorText ? '<p class="account-error">'+clean(errorText)+'</p>' : '')+
@@ -45,7 +49,7 @@
     }
     if (phase !== 'member') {
       const conn = phase === 'error' ? '<button class="action" data-account-action="retry">Повторить подключение</button>' : '';
-      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Забыли пароль?</button><div id="account-reset-slot"></div>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Аккаунты выдаёт администратор; свободной регистрации нет.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
+      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Забыли пароль?</button><div id="account-reset-slot"></div>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор; саморегистрация в SOCIUM не предусмотрена.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
       return;
     }
     const ids=progress();
@@ -53,8 +57,9 @@
       const num=ticketData.filter(t=>t.subject===s.name && ids.includes(t.id)).length;
       return '<div class="account-progress-row"><div><strong>'+clean(s.name)+'</strong><span>'+num+' / '+s.count+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+num/s.count*100+'%"></div></div></div>';
     }).join('');
+    const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Пригласить участника</h3><p>Укажи почту и имя. Участник самостоятельно задаст пароль по ссылке из письма.</p><form id="account-invite-form" class="account-form"><label>Имя<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></div>' : '';
     const importButton = guestProgress().some(id=>!ids.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
-    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+(member.role==='admin'?'АДМИНИСТРАТОР':'УЧАСТНИК')+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+'<div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(member.role==='admin'?'<p class="account-notice">Роль администратора присваивается на сервере. Новые аккаунты и доступ управляются через защищённую панель Supabase.</p>':'')+'</div></div>');
+    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+'<div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div>'+invitationForm+'</div>');
   }
   function rerender() {
     if(page === 'profile') renderProfile();
@@ -81,20 +86,23 @@
     phase='loading'; member=null; accountId=null; email=''; completed=[];
     rerender();
     try {
-      const [{data:profile,error:profileError},{data:rows,error:progressError}]=await Promise.all([
-        client.from('socium_members').select('user_id,display_name,role,active').eq('user_id',id).maybeSingle(),
+      const [{data:profile,error:profileError},{data:roles,error:roleError},{data:rows,error:progressError}]=await Promise.all([
+        client.from('profiles').select('id,display_name').eq('id',id).maybeSingle(),
+        client.from('user_roles').select('role').eq('user_id',id),
         client.from('socium_progress').select('ticket_id').eq('user_id',id)
       ]);
       if(turn!==generation)return;
-      if(profileError||progressError)throw new Error('network');
-      if(!profile?.active) {
+      if(profileError||roleError||progressError)throw new Error('network');
+      const role=['super_admin','admin','moderator','member'].find(r=>(roles||[]).some(row=>row.role===r));
+      if(!role) {
+        recovery=false;
         phase='guest';completed=guestProgress();
         errorText='Этот аккаунт ещё не приглашён в SOCIUM. Обратись к администратору.';
         // Revoke the local session; never present unauthorized data.
         await client.auth.signOut({scope:'local'});
         rerender(); return;
       }
-      accountId=id;member=profile;email=session.user.email||'';
+      accountId=id;member={display_name:profile?.display_name || 'Участник',role};email=session.user.email||'';
       completed=[...new Set((rows||[]).map(r=>r.ticket_id))].filter(x=>validIds.has(x));
       phase='member';errorText='';rerender();
     } catch {
@@ -105,9 +113,10 @@
     }
   }
   if(client) {
+    if(recovery)render('profile');
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='TOKEN_REFRESHED'||event==='USER_UPDATED')return;
-      if(event==='PASSWORD_RECOVERY') { recovery=true;page='profile'; }
+      if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&['invite','recovery'].includes(linkType))) { recovery=true;page='profile';linkType=''; }
       if(event==='SIGNED_IN' && phase==='member' && session?.user?.id===accountId)return;
       setTimeout(()=>loadAccount(session),0);
     });
@@ -117,10 +126,10 @@
     const user=accountId, run=generation, was=completed.includes(id);
     pending=true;
     try {
-      const result = was ? await client.from('socium_progress').delete().eq('user_id',user).eq('ticket_id',id).select('ticket_id')
-        : await client.from('socium_progress').insert({user_id:user,ticket_id:id}).select('ticket_id');
+      const result = was ? await client.from('socium_progress').delete().eq('user_id',user).eq('ticket_id',id)
+        : await client.from('socium_progress').upsert({user_id:user,ticket_id:id},{onConflict:'user_id,ticket_id',ignoreDuplicates:true});
       if(run!==generation||accountId!==user)return;
-      if(result.error||!result.data?.length)throw new Error('write rejected');
+      if(result.error)throw new Error('write rejected');
       completed=was?completed.filter(x=>x!==id):[...new Set([...completed,id])];
       // Retain the current open ticket; don't rerender the long lesson list.
       const button=[...document.querySelectorAll('[data-complete]')].find(x=>x.dataset.complete===id);
@@ -142,7 +151,7 @@
     }
   },true);
   document.addEventListener('submit',async event=>{
-    const form=event.target;if(!client||!['account-login-form','account-reset-form','account-password-form'].includes(form.id))return;
+    const form=event.target;if(!client||!['account-login-form','account-reset-form','account-password-form','account-invite-form'].includes(form.id))return;
     event.preventDefault();
     if(pending)return;
     pending=true; errorText='';notice='';
@@ -151,6 +160,11 @@
       if(form.id==='account-login-form') {
         const {error}=await client.auth.signInWithPassword({email:String(data.get('email')).trim(),password:String(data.get('password'))});
         if(error) { errorText='Неверный логин или пароль, либо вход временно недоступен.';renderProfile(); }
+      } else if(form.id==='account-invite-form') {
+        if(!canInvite()||phase!=='member')throw new Error('not authorized');
+        const {data:result,error}=await client.functions.invoke('invite-user',{body:{email:String(data.get('email')).trim(),display_name:String(data.get('display_name')).trim(),role:'member'}});
+        if(error||!result?.success){errorText='Не удалось отправить приглашение. Проверь почту и настройки отправки писем в Supabase.';renderProfile();return;}
+        notice='Приглашение отправлено. Участник задаст пароль самостоятельно.';renderProfile();
       } else if(form.id==='account-reset-form') {
         const {error}=await client.auth.resetPasswordForEmail(String(data.get('email')).trim(),{redirectTo:location.origin+location.pathname});
         if(error)throw new Error('reset');
