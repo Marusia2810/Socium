@@ -40,3 +40,171 @@
 .history-lesson .history-definitions ul{margin:0;padding-left:20px}
 .history-lesson .history-definitions li:last-child{margin-bottom:0}
 @media(max-width:600px){.history-lesson .history-gallery{grid-template-columns:1fr}.history-lesson .history-figure{padding:10px}.history-lesson .history-question,.history-lesson .history-definitions{padding:14px}.history-lesson .history-table th,.history-lesson .history-table td{padding:10px 11px}.history-lesson .history-table table{font-size:13px;min-width:510px}}
+
+
+/* Unified lesson presentation, using Argumentation's editorial design.
+   Limited to ticket contents; the homepage, navigation and progress UI are unchanged. */
+.ticket-list > .ticket { min-width: 0; }
+.ticket-content { min-width: 0; max-width: 100%; margin-top: 20px; }
+.ticket-content .history-lesson { min-width: 0; max-width: 100%; }
+.ticket-content .history-lesson .history-tag {
+  display: inline-block !important;
+  margin: 0 0 15px !important;
+  color: #786b59 !important;
+  font-size: 10px !important;
+  font-weight: 700;
+  letter-spacing: .11em;
+}
+.ticket-content .history-lesson h2 {
+  margin: 0 0 22px;
+  padding: 0 0 10px;
+  border-bottom: 1px solid #ddd6ca;
+  font: 600 clamp(21px, 2.8vw, 29px)/1.3 "Playfair Display", Georgia, serif;
+  color: var(--navy, #17283d);
+  overflow-wrap: break-word;
+}
+.ticket-content .history-lesson h4 {
+  margin: 22px 0 10px;
+  color: var(--navy, #17283d);
+  font-size: clamp(16px, 1.8vw, 19px);
+  line-height: 1.45;
+  font-weight: 700;
+}
+.ticket-content .history-lesson .history-question-inline {
+  color: #26394d;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.ticket-content .history-lesson .history-question-inline > strong {
+  margin-bottom: 5px;
+}
+.ticket-content .history-lesson ol {
+  margin: 12px 0 20px;
+  padding-left: 24px;
+}
+
+/* Earlier lessons have inline warm-colored glossary boxes. Match the reference
+   blue-gray box without changing any stored markup or wording. */
+.ticket-content .history-lesson .history-definitions {
+  margin: 28px 0 8px !important;
+  padding: 20px !important;
+  border: 1px solid #c9d2dc !important;
+  border-left: 4px solid #627b91 !important;
+  background: #f4f6f8 !important;
+  border-radius: 10px !important;
+}
+.ticket-content .history-lesson .history-definitions > h3,
+.ticket-content .history-lesson .history-definitions > h2 {
+  margin: 0 0 12px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  font: 600 clamp(18px, 2.4vw, 25px)/1.32 "Playfair Display", Georgia, serif;
+}
+.ticket-content .history-lesson .history-definitions p {
+  margin: 0 0 9px;
+}
+.ticket-content .history-lesson .history-definitions > p:last-child {
+  margin-bottom: 0;
+}
+.ticket-content .history-lesson .history-definitions ul {
+  margin: 0 !important;
+  padding-left: 20px !important;
+}
+
+/* Photos use the existing Argumentation figure treatment.
+   Economy diagrams retain all their internal SVG proportions and labels. */
+.ticket-content .history-lesson .lesson-photo {
+  margin: 18px 0 25px !important;
+  padding: 14px !important;
+}
+.ticket-content .history-lesson .history-gallery .lesson-photo {
+  margin: 0 !important;
+}
+.ticket-content .history-lesson .lesson-photo img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 465px;
+  object-fit: contain;
+  margin: auto;
+}
+.ticket-content .history-lesson .lesson-photo figcaption,
+.ticket-content .history-lesson .lesson-visual figcaption {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+  color: #424e58 !important;
+  opacity: 1 !important;
+  margin: 12px 0 0 !important;
+  text-align: left !important;
+}
+.ticket-content .history-lesson .lesson-visual {
+  margin: 18px 0 25px !important;
+}
+.ticket-content .history-lesson .lesson-visual > div {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+/* The blue header, alternating rows and horizontally scrollable frame are
+   derived from the Argumentation comparison tables. Override only layout and
+   color properties of legacy inline table styles. */
+.ticket-content .history-lesson .history-table {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto !important;
+  margin: 20px 0 24px !important;
+}
+.ticket-content .history-lesson .history-table table {
+  width: 100% !important;
+  min-width: 550px !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+  border-collapse: collapse !important;
+  background: #fff !important;
+  margin: 0 !important;
+}
+.ticket-content .history-lesson .history-table th,
+.ticket-content .history-lesson .history-table td {
+  padding: 12px 14px !important;
+  vertical-align: top !important;
+  text-align: left !important;
+  border: 0 !important;
+  border-right: 1px solid #dfe4e8 !important;
+  border-bottom: 1px solid #dfe4e8 !important;
+  color: #253444 !important;
+}
+.ticket-content .history-lesson .history-table th {
+  color: #fff !important;
+  background: #293f55 !important;
+  font-weight: 600;
+}
+.ticket-content .history-lesson .history-table th strong {
+  color: inherit;
+}
+.ticket-content .history-lesson .history-table tbody tr:nth-child(even) td {
+  background: #f0f3f5 !important;
+}
+.ticket-content .history-lesson .history-table tr:last-child td {
+  border-bottom: 0 !important;
+}
+.ticket-content .history-lesson .history-table th:last-child,
+.ticket-content .history-lesson .history-table td:last-child {
+  border-right: 0 !important;
+}
+/* Long formulas keep their mathematical typography and can scroll locally. */
+.ticket-content .history-lesson .econ-formula {
+  max-width: 100%;
+  overflow-x: auto !important;
+}
+@media (max-width: 600px) {
+  .ticket-content { margin-top: 16px; }
+  .ticket-content .history-lesson .history-definitions { padding: 14px !important; }
+  .ticket-content .history-lesson .lesson-photo { padding: 10px !important; }
+  .ticket-content .history-lesson .history-table table {
+    min-width: 510px !important;
+    font-size: 13px !important;
+  }
+  .ticket-content .history-lesson .history-table th,
+  .ticket-content .history-lesson .history-table td { padding: 10px 11px !important; }
+}
