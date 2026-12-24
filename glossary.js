@@ -184,5 +184,86 @@
     });
     update();
   }
-  render=function(page){if(page==='glossary')return renderGlossary();return baseRender(page)};
+  // Practice uses exactly the same definition index as the dictionary. One card
+  // per normalized term, with all source-specific formulations in the answer.
+  const practice={subject:'',topic:'',order:'alphabet',deck:null,index:0,revealed:false};
+  function practiceTopics(){
+    return '<option value="">Все темы</option>'+indexedTickets
+      .filter(t=>!practice.subject||t.subject===practice.subject)
+      .map(t=>'<option value="'+clean(t.id)+'">Билет '+t.number+' · '+clean(t.title)+'</option>').join('');
+  }
+  function buildDeck(){
+    const rows=collect().filter(r=>(!practice.subject||r.subject===practice.subject)&&(!practice.topic||r.id===practice.topic));
+    practice.deck=alphabetGroups(rows);
+    if(practice.order==='random'){
+      for(let i=practice.deck.length-1;i>0;i--){
+        const j=Math.floor(Math.random()*(i+1));
+        [practice.deck[i],practice.deck[j]]=[practice.deck[j],practice.deck[i]];
+      }
+    }
+    practice.index=0;practice.revealed=false;
+  }
+  function updatePractice(){
+    const get=id=>document.getElementById(id);
+    const deck=practice.deck||[], card=deck[practice.index];
+    get('practice-status').textContent=card?'Карточка '+(practice.index+1)+' из '+deck.length:'Нет карточек для выбранной темы';
+    get('practice-term').textContent=card?card.term:'Нет терминов';
+    get('practice-hint').textContent=card?(practice.revealed?'Сравни свой ответ с определением':'Вспомни определение, затем проверь себя'):'Выбери другую тему';
+    const answer=get('practice-answer');
+    answer.hidden=!practice.revealed||!card;
+    answer.innerHTML=practice.revealed&&card?[...card.variants.values()].map(variant=>
+      '<div class="gloss-variant"><p>'+clean(variant.definition)+'</p>'+sourceLinks(variant)+'</div>'
+    ).join(''):'';
+    const reveal=get('practice-reveal');
+    reveal.disabled=!card;
+    reveal.textContent=practice.revealed?'Скрыть определение':'Показать определение';
+    reveal.setAttribute('aria-expanded',String(practice.revealed&&!!card));
+    get('practice-prev').disabled=!card||practice.index===0;
+    get('practice-next').disabled=!card||practice.index===deck.length-1;
+    get('practice-first').disabled=!card||practice.index===0;
+    get('practice-shuffle').disabled=deck.length<2;
+  }
+  function renderPractice(){
+    collect();
+    if(!practice.deck)buildDeck();
+    document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='practice'));
+    document.getElementById('nav')?.classList.remove('open');
+    shell('05 / PRACTICE','Практика','Закрепляй материал с помощью карточек из всех билетов.',
+      '<div class="glossary-root" id="practice-root"><div class="practice-head"><div><h2>Карточки терминов</h2><p>'+new Set(entries.map(r=>r.key)).size+' терминов · '+entries.length+' формулировок</p></div><button class="gloss-ticket-button" data-page="glossary">Открыть словарь ↗</button></div>'+
+      '<div class="gloss-controls"><div class="gloss-filters"><label>Дисциплина<select id="practice-subject"><option value="">Все дисциплины</option>'+
+      subjectNames.map(s=>'<option value="'+clean(s)+'">'+clean(s)+'</option>').join('')+'</select></label>'+
+      '<label>Тема<select id="practice-topic">'+practiceTopics()+'</select></label></div>'+
+      '<div class="practice-order"><label>Порядок<select id="practice-order"><option value="alphabet">По алфавиту</option><option value="random">Случайный</option></select></label>'+
+      '<button class="gloss-ticket-button" type="button" id="practice-shuffle">Перемешать</button></div></div>'+
+      '<p class="gloss-status" id="practice-status" aria-live="polite"></p>'+
+      '<article class="practice-card"><div class="practice-front"><span class="gloss-meta">ТЕРМИН</span><h2 id="practice-term"></h2><p id="practice-hint"></p></div>'+
+      '<button type="button" class="practice-reveal" id="practice-reveal" aria-controls="practice-answer" aria-expanded="false">Показать определение</button>'+
+      '<div class="practice-answer" id="practice-answer" hidden></div></article>'+
+      '<div class="practice-nav"><button type="button" class="gloss-ticket-button" id="practice-prev">← Назад</button>'+
+      '<button type="button" class="gloss-reset" id="practice-first">Сначала</button>'+
+      '<button type="button" class="gloss-ticket-button" id="practice-next">Далее →</button></div></div>'+
+      '<div class="content-card" style="margin-top:24px"><span class="small-label">SELF-CHECK</span><h3>Проверка знаний</h3><p>Тесты с автоматической проверкой появятся в следующей версии.</p></div>');
+    const get=id=>document.getElementById(id);
+    const subject=get('practice-subject'), topic=get('practice-topic'), order=get('practice-order');
+    subject.value=practice.subject;topic.value=practice.topic;order.value=practice.order;
+    subject.addEventListener('change',()=>{practice.subject=subject.value;practice.topic='';topic.innerHTML=practiceTopics();topic.value='';buildDeck();updatePractice()});
+    topic.addEventListener('change',()=>{practice.topic=topic.value;buildDeck();updatePractice()});
+    order.addEventListener('change',()=>{practice.order=order.value;buildDeck();updatePractice()});
+    get('practice-root').addEventListener('click',event=>{
+      const b=event.target.closest('button');
+      if(!b||b.disabled)return;
+      if(b.hasAttribute('data-gloss-ticket')){openTicket(b.dataset.glossTicket);return;}
+      switch(b.id){
+        case 'practice-reveal':practice.revealed=!practice.revealed;break;
+        case 'practice-prev':practice.index--;practice.revealed=false;break;
+        case 'practice-next':practice.index++;practice.revealed=false;break;
+        case 'practice-first':practice.index=0;practice.revealed=false;break;
+        case 'practice-shuffle':practice.order='random';order.value='random';buildDeck();break;
+        default:return;
+      }
+      updatePractice();
+    });
+    updatePractice();
+  }
+  render=function(page){if(page==='glossary')return renderGlossary();if(page==='practice')return renderPractice();return baseRender(page)};
 })();
