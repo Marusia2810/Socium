@@ -1,0 +1,25 @@
+/* Library-only rules: no changes to the ticket reader or the profile. */
+.textbook-controls{display:grid;grid-template-columns:1.55fr 1fr;gap:14px;align-items:end;margin:28px 0 12px}
+.textbook-controls label{font-size:12px;font-weight:600;color:var(--navy);display:grid;gap:8px;min-width:0}
+.textbook-controls input,.textbook-controls select{width:100%;min-width:0;box-sizing:border-box;font:inherit;font-weight:400;background:#fff;border:1px solid #dcd7ce;border-radius:0;color:var(--navy);padding:13px 12px}
+.textbook-controls input:focus,.textbook-controls select:focus,.textbook-link:focus-visible{outline:2px solid #9a8060;outline-offset:3px}
+.textbook-count{font-size:12px;color:#686e73;margin:0 0 22px}
+.textbook-section{margin:0 0 32px}
+.textbook-section-title{font:500 27px/1.2 "Playfair Display",serif;color:#17283d;border-bottom:1px solid #ded9ce;padding-bottom:10px;margin:0 0 14px}
+.textbook-card{display:flex;flex-direction:column;min-width:0;border-top:3px solid #263d54;padding:23px}
+.textbook-card header{margin:0 0 14px}
+.textbook-card h3{font-size:26px;line-height:1.2;margin:6px 0}
+.textbook-card p{margin:0}
+.textbook-card .textbook-author{font-size:12px;color:#72644f;font-weight:600}
+.textbook-card .textbook-subtitle{font-size:13px;color:#455260;line-height:1.4;margin:5px 0}
+.textbook-card .textbook-edition{font-size:11px;color:#727272;line-height:1.4;margin-top:8px}
+.textbook-card .textbook-description{font-size:14px;line-height:1.6;color:#2d343b}
+.textbook-card .textbook-topics{font-size:12px;line-height:1.6;margin:11px 0 17px;color:#53616c}
+.textbook-footer{margin-top:auto;border-top:1px solid #e8e4dc;padding-top:12px}
+.textbook-card .textbook-access{font-size:11px;color:#5e6a71;line-height:1.5;margin-bottom:12px}
+.textbook-links{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.textbook-link{display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;min-height:36px;border:1px solid #d9d4c9;padding:8px 10px;text-decoration:none;color:#17283d;background:#fff;font-size:12px;font-weight:600;line-height:1.3}
+.textbook-link:hover{border-color:#263d54;background:#f4f6f8}
+.textbook-link-primary{color:#fff;background:#263d54;border-color:#263d54}
+.textbook-link-primary:hover{background:#17283d;color:#fff}
+@media(max-width:640px){.textbook-controls{grid-template-columns:1fr;gap:12px}.textbook-card{padding:18px}.textbook-card h3{font-size:24px}.textbook-section-title{font-size:23px}.textbook-links{align-items:stretch}.textbook-link{justify-content:space-between}}
