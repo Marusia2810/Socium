@@ -36,7 +36,7 @@
   };
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
-  const syncChat = () => window.SOCIUM_CHAT?.setAccount({client,phase,id:accountId,role:member?.role,recovery});
+  const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); };
   const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',member:'Участник'};
   const rosterStatuses = {joined:'Вошёл в аккаунт',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
@@ -87,6 +87,7 @@
     return '<form id="account-password-form" class="account-form"><label>Новый пароль (не менее 12 символов)<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="action" type="submit">Сохранить пароль</button></form>';
   }
   function renderProfile() {
+    window.SOCIUM_FEEDBACK?.leave();
     syncChat();
     if (!client) {
       shell('06 / PERSONAL SPACE','Мой профиль','Система аккаунтов подготовлена, но ещё не подключена.', '<div class="content-card account-card"><h3>Сервер пока не настроен</h3><p>Твой прежний локальный прогресс сохранён. Личные аккаунты станут доступны после подключения защищённой базы данных.</p><div class="progress-track"><div class="progress-fill" style="width:'+guestProgress().length/213*100+'%"></div></div><p>'+guestProgress().length+' из 213 билетов изучено на этом устройстве</p></div>');
@@ -112,7 +113,7 @@
     }).join('');
     const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Пригласить участника</h3><p>Укажи почту и имя. Участник самостоятельно задаст пароль по ссылке из письма.</p><form id="account-invite-form" class="account-form"><label>Имя<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></div>' : '';
     const importButton = guestProgress().some(id=>!ids.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
-    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(canInvite()?rosterSection():'')+'<div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div>'+invitationForm+'</div>');
+    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(canInvite()?rosterSection():'')+'<section class="content-card account-card socium-feedback-profile"><h3>Жалобы и предложения</h3><button class="account-outline" data-page="feedback">'+(canInvite()?'Рассмотреть обращения':'Мои обращения')+'</button></section><div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div>'+invitationForm+'</div>');
     if(canInvite())void loadRoster();
   }
   function rerender() {
@@ -127,7 +128,13 @@
       window.SOCIUM_CHAT.toggle();
       return;
     }
+    if(next!=='feedback')window.SOCIUM_FEEDBACK?.leave();
     page = next;
+    if(next==='feedback'&&window.SOCIUM_FEEDBACK){
+      document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='feedback'));
+      document.getElementById('nav')?.classList.remove('open');
+      return window.SOCIUM_FEEDBACK.render();
+    }
     if(next==='profile') {
       document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='profile'));
       document.getElementById('nav')?.classList.remove('open');
