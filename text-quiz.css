@@ -1,0 +1,34 @@
+.socium-textquiz{max-width:980px;margin:0 auto}
+.tq-top,.tq-progress{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:#586674;margin-bottom:14px}
+.tq-controls{display:flex;align-items:end;gap:15px;flex-wrap:wrap;margin-bottom:20px}
+.tq-controls label,.tq-recall label{display:grid;gap:6px;flex:1;min-width:180px;font-size:13px;font-weight:600;color:var(--navy)}
+.tq-controls select,.tq-recall input{background:#fbfaf7;color:var(--ink);border:1px solid var(--line);font:inherit;padding:12px;width:100%;border-radius:4px;box-sizing:border-box}
+.tq-controls button{margin:0}
+.tq-card,.tq-result{padding:24px}
+.tq-progress{margin-bottom:8px;font-weight:600}
+.tq-prompt{margin:18px 0 24px;padding:24px;background:#f7f5ef;border:1px solid var(--line);border-left:4px solid #627b91}
+.tq-label{display:block;color:#53616c;font-size:12px;margin-bottom:12px}
+.tq-prompt p{font:400 21px/1.65 "Playfair Display",Georgia,serif;color:var(--navy);margin:0;overflow-wrap:anywhere}
+.tq-answer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.tq-options{min-width:0;border:0;padding:0;margin:0;display:grid;gap:9px}
+.tq-options legend{font-weight:700;color:var(--navy);margin-bottom:10px;font-size:15px}
+.tq-option{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:4px;padding:12px;background:white;font-size:14px;cursor:pointer;line-height:1.45;overflow-wrap:anywhere}
+.tq-option:has(input:checked){background:#e8eef3;border-color:#627b91}
+.tq-option input,.tq-self input{accent-color:#263d54;flex-shrink:0}
+.tq-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:18px}
+.tq-actions .action{margin:0}.tq-actions button:disabled{opacity:.5;cursor:default}
+.tq-feedback{background:#f5f7f9;border:1px solid #c9d2dc;padding:18px;border-radius:4px}
+.tq-feedback h3,.tq-result h2{color:var(--navy);margin:0 0 14px}
+.tq-answer-line{display:grid;gap:4px;margin:10px 0 14px;padding-bottom:10px;border-bottom:1px solid #d5dfe6}
+.tq-answer-line span,.tq-answer-line small{font-size:12px;color:#586674}
+.tq-answer-line strong{font:600 19px/1.4 "Playfair Display",Georgia,serif;color:var(--navy)}
+.tq-answer-line .tq-good{color:#315d3b;font-weight:600}.tq-answer-line .tq-bad{color:#893a3a;font-weight:600}
+.tq-explain,.tq-source{font-size:14px;line-height:1.65;margin:10px 0;color:var(--ink)}
+.tq-self{display:grid;gap:10px;margin-top:14px;font-size:14px}
+.tq-self label{display:flex;gap:8px;align-items:center}
+.tq-score{font:600 34px/1.3 "Playfair Display",Georgia,serif;color:var(--navy)}
+.tq-misses{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}
+.tq-misses p{font-size:14px;line-height:1.4;margin:8px 0}
+.socium-textquiz-entry{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 22px;flex-wrap:wrap}
+.socium-textquiz-entry h3{margin:0 0 6px}.socium-textquiz-entry p{margin:0;font-size:14px;color:#586674}
+@media(max-width:650px){.tq-card,.tq-result{padding:16px}.tq-answer-grid{grid-template-columns:1fr}.tq-prompt{padding:16px}.tq-prompt p{font-size:18px}.tq-controls select,.tq-recall input{font-size:16px}.tq-top{font-size:12px}}
