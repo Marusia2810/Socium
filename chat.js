@@ -10,11 +10,14 @@
       <header class="socium-chat-header"><div><h2 id="socium-chat-heading">Чат SOCIUM</h2><p>Общий чат участников</p></div><button id="socium-chat-close" type="button" aria-label="Закрыть чат">×</button></header>
       <div id="socium-chat-locked"><h3>Чат для участников</h3><p id="socium-chat-lock-text">Войди в профиль, чтобы общаться с другими участниками.</p><button id="socium-chat-login" type="button">Войти в профиль</button></div>
       <div id="socium-chat-content" hidden>
+        <div class="socium-chat-tabs" role="group" aria-label="Вид чата"><button id="socium-chat-group-tab" type="button" aria-pressed="true">Общий чат</button><button id="socium-chat-direct-tab" type="button" aria-pressed="false">Личные сообщения</button></div>
+        <div id="socium-chat-group-pane">
         <div class="socium-chat-tools"><span id="socium-chat-status" role="status">Загрузка…</span><button id="socium-chat-refresh" type="button" aria-label="Обновить сообщения">Обновить</button></div>
         <div id="socium-chat-messages" role="log" aria-label="Последние сообщения" aria-live="polite" tabindex="0"></div>
         <p id="socium-chat-notice" role="status" hidden></p>
         <form id="socium-chat-form"><label for="socium-chat-input">Сообщение</label><textarea id="socium-chat-input" rows="2" maxlength="500" required placeholder="Напиши сообщение…"></textarea><div class="socium-chat-send-row"><span id="socium-chat-count">0 / 500</span><button id="socium-chat-send" type="submit">Отправить</button></div></form>
         <p class="socium-chat-rule">Общайся уважительно. Не публикуй личные контакты и пароли.</p>
+        </div><div id="socium-chat-direct-pane" hidden></div>
       </div>
     </aside>`;
   document.body.appendChild(root);
@@ -22,13 +25,13 @@
   const panel=el('panel'),launcher=el('launcher'),messages=el('messages'),input=el('input');
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let account={client:null,phase:'loading',id:null,role:null,recovery:false};
-  let opened=false,epoch=0,timer=null,flight=null,refreshAgain=false,busy=false;
+  let mode='group',opened=false,epoch=0,timer=null,flight=null,refreshAgain=false,busy=false;
   let rows=[],reported=new Set(),signature='',initialized=false;
   const allowed=()=>account.phase==='member'&&!!account.id&&!!account.client&&!account.recovery;
   const moderator=()=>['super_admin','admin','moderator'].includes(account.role);
-  const active=()=>opened&&allowed();
+  const active=()=>opened&&allowed()&&mode==='group';
   const sameAccount=(run,user)=>allowed()&&run===epoch&&user===account.id;
-  const valid=(run,user)=>opened&&sameAccount(run,user);
+  const valid=(run,user)=>active()&&sameAccount(run,user);
   const dateText=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d)};
   function status(text){el('status').textContent=text}
   function notice(text,error=false){const n=el('notice');n.textContent=text;n.hidden=!text;n.classList.toggle('error',error)}
@@ -55,9 +58,10 @@
     if(!changed)return;
     const previous=account;
     account=next;
+    window.SOCIUM_DM?.setAccount(next);
     stopTimer();
     if(previous.id!==next.id||!allowed()||previous.phase!==next.phase||previous.role!==next.role)clearChat();
-    if(opened){showState();startTimer()}
+    if(opened){showState();startTimer();window.SOCIUM_DM?.setOpen(allowed()&&mode==='direct')}
   }
   function renderRows(force=false){
     const next=JSON.stringify([rows,[...reported].sort()]);
@@ -105,14 +109,25 @@
   }
   function open(){
     if(opened)return;
-    opened=true;panel.hidden=false;launcher.setAttribute('aria-expanded','true');showState();startTimer();
+    opened=true;panel.hidden=false;launcher.setAttribute('aria-expanded','true');showState();startTimer();window.SOCIUM_DM?.setOpen(allowed()&&mode==='direct');
     el('close').focus();
   }
   function close(){
     if(!opened)return;
-    opened=false;stopTimer();refreshAgain=false;
+    opened=false;stopTimer();refreshAgain=false;window.SOCIUM_DM?.setOpen(false);
     panel.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.focus();
   }
+  function switchMode(next){
+    if(mode===next)return;
+    mode=next;stopTimer();refreshAgain=false;
+    el('group-pane').hidden=mode!=='group';el('direct-pane').hidden=mode!=='direct';
+    el('group-tab').setAttribute('aria-pressed',String(mode==='group'));
+    el('direct-tab').setAttribute('aria-pressed',String(mode==='direct'));
+    window.SOCIUM_DM?.setOpen(opened&&allowed()&&mode==='direct');
+    if(opened&&allowed())startTimer();
+  }
+  el('group-tab').addEventListener('click',()=>switchMode('group'));
+  el('direct-tab').addEventListener('click',()=>switchMode('direct'));
   function toggle(){opened?close():open()}
   launcher.addEventListener('click',toggle);
   el('close').addEventListener('click',close);
