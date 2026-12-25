@@ -15,115 +15,153 @@ const exams=[
             "number": 1,
             "title": "Человек",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Как устроено общество?",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Традиционные ценности российского общества",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Информационное пространство современного общества",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Государство",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Основы организации государственной власти в России",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Цифровое государство",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Нормы и отрасли права. Правоотношения",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Правонарушения и юридическая ответственность",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Гражданин и гражданство",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Культура. Искусство",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Религия",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Образование",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Наука",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Хозяйственная система",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Государство в экономике",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-16",
+            "content": null
           },
           {
             "number": 17,
             "title": "Семья в экономике",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-17",
+            "content": null
           },
           {
             "number": 18,
             "title": "Россия – страна возможностей: технологическое развитие и суверенитет",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-18",
+            "content": null
           },
           {
             "number": 19,
             "title": "Россия в многополярном мире",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b1-19",
+            "content": null
           }
         ]
       },
@@ -134,139 +172,185 @@ const exams=[
             "number": 20,
             "title": "Сознание человека. Мировоззрение и ценности",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-20",
+            "content": null
           },
           {
             "number": 21,
             "title": "Мнение или знание? Способы познания окружающего мира",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-21",
+            "content": null
           },
           {
             "number": 22,
             "title": "Логика и её законы. Как правильно спорить?",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-22",
+            "content": null
           },
           {
             "number": 23,
             "title": "Деятельность человека как способ существования личности",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-23",
+            "content": null
           },
           {
             "number": 24,
             "title": "Общество как система. Человек в системе социальных взаимодействий",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-24",
+            "content": null
           },
           {
             "number": 25,
             "title": "Государственная политика в сфере культуры",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-25",
+            "content": null
           },
           {
             "number": 26,
             "title": "Экономика как наука и хозяйство",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-26",
+            "content": null
           },
           {
             "number": 27,
             "title": "Рыночный механизм",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-27",
+            "content": null
           },
           {
             "number": 28,
             "title": "Предпринимательская деятельность",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-28",
+            "content": null
           },
           {
             "number": 29,
             "title": "Банковская система. Финансовые услуги и страхование",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-29",
+            "content": null
           },
           {
             "number": 30,
             "title": "Современная российская экономика и денежно-кредитная политика Банка России",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-30",
+            "content": null
           },
           {
             "number": 31,
             "title": "Политическая система общества",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-31",
+            "content": null
           },
           {
             "number": 32,
             "title": "Политическая идеология",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-32",
+            "content": null
           },
           {
             "number": 33,
             "title": "Политические партии, общественно-политические организации и движения",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-33",
+            "content": null
           },
           {
             "number": 34,
             "title": "Избирательная система",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-34",
+            "content": null
           },
           {
             "number": 35,
             "title": "Гражданское право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-35",
+            "content": null
           },
           {
             "number": 36,
             "title": "Семейное право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-36",
+            "content": null
           },
           {
             "number": 37,
             "title": "Трудовое право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-37",
+            "content": null
           },
           {
             "number": 38,
             "title": "Административное право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-38",
+            "content": null
           },
           {
             "number": 39,
             "title": "Экологическое право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-39",
+            "content": null
           },
           {
             "number": 40,
             "title": "Финансовое право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-40",
+            "content": null
           },
           {
             "number": 41,
             "title": "Уголовное право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-41",
+            "content": null
           },
           {
             "number": 42,
             "title": "Процессуальное право",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "sep2026-b2-42",
+            "content": null
           }
         ]
       }
@@ -284,33 +368,33 @@ const exams=[
             "number": 1,
             "title": "Количественные и качественные методы социологического исследования. (Учебник К. В. Сорвина, Э. Гидденса)",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Социальная структура и социальная мобильность. (Учебник К. В. Сорвина)",
-            "refs": [
-              "3-6",
-              "3-7"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b1-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Семья как социальный институт (Учебник К. В. Сорвина)",
-            "refs": [
-              "3-12"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b1-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Религия как социальный институт. Типы религиозных организаций. Религиозный фундаментализм. (Учебник Э. Гидденса)",
-            "refs": [
-              "3-13",
-              "7-10"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b1-4",
+            "content": null
           },
           {
             "number": 5,
@@ -318,24 +402,24 @@ const exams=[
             "refs": [
               "3-14"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-5"
           },
           {
             "number": 6,
             "title": "Понятие социального института. Признаки и основные элементы социальных институтов. Явные и латентные функции социальных институтов. (Учебник Э. Гидденса)",
-            "refs": [
-              "3-12",
-              "3-19"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b1-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Процессы урбанизации в России и мире. (Учебник К. В. Сорвина). Города и городские пространства в социологических исследованиях. (учебник Э. Гидденса)",
-            "refs": [
-              "3-17"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b1-7",
+            "content": null
           },
           {
             "number": 8,
@@ -343,7 +427,8 @@ const exams=[
             "refs": [
               "3-18"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-8"
           },
           {
             "number": 9,
@@ -351,7 +436,8 @@ const exams=[
             "refs": [
               "3-19"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-9"
           },
           {
             "number": 10,
@@ -359,7 +445,8 @@ const exams=[
             "refs": [
               "3-20"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-10"
           },
           {
             "number": 11,
@@ -367,7 +454,8 @@ const exams=[
             "refs": [
               "3-21"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-11"
           },
           {
             "number": 12,
@@ -375,7 +463,8 @@ const exams=[
             "refs": [
               "3-22"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-12"
           },
           {
             "number": 13,
@@ -383,7 +472,8 @@ const exams=[
             "refs": [
               "3-23"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-13"
           },
           {
             "number": 14,
@@ -391,7 +481,8 @@ const exams=[
             "refs": [
               "3-24"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-14"
           },
           {
             "number": 15,
@@ -399,7 +490,8 @@ const exams=[
             "refs": [
               "3-25"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-15"
           },
           {
             "number": 16,
@@ -407,7 +499,8 @@ const exams=[
             "refs": [
               "3-27"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-16"
           },
           {
             "number": 17,
@@ -415,7 +508,8 @@ const exams=[
             "refs": [
               "3-28"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-17"
           },
           {
             "number": 18,
@@ -423,7 +517,8 @@ const exams=[
             "refs": [
               "3-29"
             ],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b1-18"
           }
         ]
       },
@@ -433,174 +528,170 @@ const exams=[
           {
             "number": 1,
             "title": "Греческий полис, его формы, эволюция. Гражданин полиса.",
-            "refs": [
-              "6-2"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Афинская демократия. Становление, расцвет, кризис.",
-            "refs": [
-              "6-2"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Спартанский полис. Основные характеристики. Специфические черты. Роль Спарты в общей истории древней Греции.",
-            "refs": [
-              "6-2"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Свобода и рабство в античном обществе (на примере древней Греции). Эллины и варвары.",
-            "refs": [
-              "6-2",
-              "1-3"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Мифология и религиозная жизнь в древней Греции.",
-            "refs": [
-              "6-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Завоевания Александра Македонского и их исторические итоги.",
-            "refs": [
-              "6-4"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Римская гражданская община, ее эволюция и социальная борьба в ней (патриции и плебеи).",
-            "refs": [
-              "6-3"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Падение республики и установление принципата. Хронологические рамки и основные характеристики принципата как особого социально-политического строя.",
-            "refs": [
-              "6-3"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Установление системы домината. Хронологические рамки и основные характеристики домината как особого социально-политического строя.",
-            "refs": [
-              "6-3"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Рим и варварская периферия. Варварские нашествия в последние века империи. Падение Западной Римской империи: причины и исторические последствия.",
-            "refs": [
-              "6-5"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Значение античного наследия для последующих эпох и современности.",
-            "refs": [
-              "6-2",
-              "6-3",
-              "6-5"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "«Средневековье». Хронологические рамки, типологические характеристики.",
-            "refs": [
-              "6-5",
-              "6-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Роль христианской церкви в формировании и функционировании средневековой западноевропейской цивилизации. Борьба империи и папства в XI–XIII вв.",
-            "refs": [
-              "6-7",
-              "1-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Средневековый город. Сословное представительство в Средние века.",
-            "refs": [
-              "6-8",
-              "6-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Крестовые походы.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b2-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Рыцарство и рыцарская культура. Культура эпохи Средневековья.",
-            "refs": [
-              "6-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-16",
+            "content": null
           },
           {
             "number": 17,
             "title": "Интеллектуальная культура Средневековья. Схоластика. Университеты.",
-            "refs": [
-              "1-7",
-              "1-8"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-17",
+            "content": null
           },
           {
             "number": 18,
             "title": "Формирование феодальных отношений в Европе в VIII–XI вв. Концепции феодализма: традиционный подход, «классический феодализм» М. Блока. Феодализм и феодальная раздробленность в России.",
-            "refs": [
-              "6-6"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-18",
+            "content": null
           },
           {
             "number": 19,
             "title": "Русь и Орда. Складывание централизованного государства в период Средневековья.",
-            "refs": [
-              "6-7",
-              "6-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-19",
+            "content": null
           },
           {
             "number": 20,
             "title": "Дискуссии о роли России в мире в период Средневековья. Идея «Москва-третий Рим». Дискуссии о природе власти в переписке Ивана Грозного и Андрея Курбского.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "octearly2026-b2-20",
+            "content": null
           },
           {
             "number": 21,
             "title": "Итальянские города-государства. Особенности республиканского устройства и складыванием капиталистической мир-системы. Ганза, Новгород как примеры городов-государств.",
-            "refs": [
-              "6-8"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b2-21",
+            "content": null
           }
         ]
       },
@@ -610,158 +701,154 @@ const exams=[
           {
             "number": 1,
             "title": "Философия досократиков (основные авторы): Фалес Милетский, Гераклит. Демокрит и Парменид",
-            "refs": [
-              "1-1"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Формирование основ поворота к человеку в античной философии: орфики, пифагорейцы, софисты.",
-            "refs": [
-              "1-1",
-              "1-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Философия Сократа: политическая и моральная. Жизнь и смерть Сократа. Метод Сократа.",
-            "refs": [
-              "1-2"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Моральная и гносеологическая философия Платона. Миф о Пещере",
-            "refs": [
-              "1-2"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Политическая философия Платона",
-            "refs": [
-              "1-2"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Метафизика Аристотеля",
-            "refs": [
-              "1-3"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Этика Аристотеля",
-            "refs": [
-              "1-3"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Политическая философия Аристотеля",
-            "refs": [
-              "1-3"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Философия стоицизма.",
-            "refs": [
-              "1-5"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Философия Эпикура.",
-            "refs": [
-              "1-5"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Философия киников и жизнь Диогена.",
-            "refs": [
-              "1-5"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Античный скептицизм.",
-            "refs": [
-              "1-5"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Проблема теодицеи в средневековой философии.",
-            "refs": [
-              "1-6",
-              "1-7"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Проблема универсалий в средневековой философии.",
-            "refs": [
-              "1-8"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Проблема бытия Бога в средневековой философии.",
-            "refs": [
-              "1-7"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Ф. Аквинский и А. Блаженный: основные идеи",
-            "refs": [
-              "1-6",
-              "1-7"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-16",
+            "content": null
           },
           {
             "number": 17,
             "title": "Политическая философия эпохи Средневековья: теория двух градов, теория двух мечей, идеи М. Падуанского.",
-            "refs": [
-              "1-6",
-              "1-7"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-17",
+            "content": null
           },
           {
             "number": 18,
             "title": "Философия гуманизма: политическое и философское измерение.",
-            "refs": [
-              "1-9"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-18",
+            "content": null
           },
           {
             "number": 19,
             "title": "Классические утопии: Т. Мор, Т. Кампанелла, Ф. Бэкон.",
-            "refs": [
-              "1-10"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "octearly2026-b3-19",
+            "content": null
           }
         ]
       }
@@ -780,7 +867,8 @@ const exams=[
             "refs": [
               "2-2"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-1"
           },
           {
             "number": 2,
@@ -788,7 +876,8 @@ const exams=[
             "refs": [
               "2-3"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-2"
           },
           {
             "number": 3,
@@ -796,25 +885,24 @@ const exams=[
             "refs": [
               "2-4"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-3"
           },
           {
             "number": 4,
             "title": "Демократия: модели демократии и исторические формы (теоретики и определения каждой модели). Демократизация и гибридные режимы: основные теории.",
-            "refs": [
-              "2-5",
-              "2-6"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b1-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Государство: определение, основные признаки, понятие суверенитета Форма государства: формы правления и административно-территориального устройства. Типология: знать все страны абсолютные монархии, дуалистические монархии, парламентские монархии, федерации, президентские республики.",
-            "refs": [
-              "2-7",
-              "2-8"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b1-5",
+            "content": null
           },
           {
             "number": 6,
@@ -822,7 +910,8 @@ const exams=[
             "refs": [
               "2-9"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-6"
           },
           {
             "number": 7,
@@ -830,16 +919,16 @@ const exams=[
             "refs": [
               "2-10"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-7"
           },
           {
             "number": 8,
             "title": "Политические партии как институт. Типология партий М. Дюверже. Партии нового типа. Партийные системы: типология Дж. Сартори",
-            "refs": [
-              "2-11",
-              "2-12"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b1-8",
+            "content": null
           },
           {
             "number": 9,
@@ -847,7 +936,8 @@ const exams=[
             "refs": [
               "2-13"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-9"
           },
           {
             "number": 10,
@@ -855,7 +945,8 @@ const exams=[
             "refs": [
               "2-14"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-10"
           },
           {
             "number": 11,
@@ -863,7 +954,8 @@ const exams=[
             "refs": [
               "2-15"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-11"
           },
           {
             "number": 12,
@@ -871,7 +963,8 @@ const exams=[
             "refs": [
               "2-16"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-12"
           },
           {
             "number": 13,
@@ -879,25 +972,24 @@ const exams=[
             "refs": [
               "2-17"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-13"
           },
           {
             "number": 14,
             "title": "Политическое изменение как фактор общественного развития. Понятие политической модернизации",
-            "refs": [
-              "2-18",
-              "2-19"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b1-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Политическое поведение, бихевиорализм в политике. Политическое участие и его формы.",
-            "refs": [
-              "2-20",
-              "2-21"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b1-15",
+            "content": null
           },
           {
             "number": 16,
@@ -905,7 +997,8 @@ const exams=[
             "refs": [
               "2-22"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-16"
           },
           {
             "number": 17,
@@ -913,7 +1006,8 @@ const exams=[
             "refs": [
               "2-23"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-17"
           },
           {
             "number": 18,
@@ -921,7 +1015,8 @@ const exams=[
             "refs": [
               "2-24"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-18"
           },
           {
             "number": 19,
@@ -929,7 +1024,8 @@ const exams=[
             "refs": [
               "2-25"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b1-19"
           }
         ]
       },
@@ -942,7 +1038,8 @@ const exams=[
             "refs": [
               "1-11"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-1"
           },
           {
             "number": 2,
@@ -950,7 +1047,8 @@ const exams=[
             "refs": [
               "1-12"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-2"
           },
           {
             "number": 3,
@@ -958,7 +1056,8 @@ const exams=[
             "refs": [
               "1-13"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-3"
           },
           {
             "number": 4,
@@ -966,7 +1065,8 @@ const exams=[
             "refs": [
               "1-14"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-4"
           },
           {
             "number": 5,
@@ -974,7 +1074,8 @@ const exams=[
             "refs": [
               "1-15"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-5"
           },
           {
             "number": 6,
@@ -982,7 +1083,8 @@ const exams=[
             "refs": [
               "1-16"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-6"
           },
           {
             "number": 7,
@@ -990,7 +1092,8 @@ const exams=[
             "refs": [
               "1-17"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-7"
           },
           {
             "number": 8,
@@ -998,7 +1101,8 @@ const exams=[
             "refs": [
               "1-18"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-8"
           },
           {
             "number": 9,
@@ -1006,15 +1110,16 @@ const exams=[
             "refs": [
               "1-19"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-9"
           },
           {
             "number": 10,
             "title": "Политическая и гносеологическая философия Дж. Локка.",
-            "refs": [
-              "1-20"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-10",
+            "content": null
           },
           {
             "number": 11,
@@ -1022,110 +1127,112 @@ const exams=[
             "refs": [
               "1-21"
             ],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-11"
           },
           {
             "number": 12,
             "title": "Философия Дж. Беркли. Субъективный идеализм.",
-            "refs": [
-              "1-22"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Физиократы и меркантилисты в истории экономической мысли.",
-            "refs": [
-              "1-27",
-              "1-28"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Великие географические открытия и первые колониальные захваты. «Революция цен»: причины, историческое содержание, влияние на изменение мирового порядка.",
-            "refs": [
-              "6-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Формирование европейского абсолютизма. Его типы и особенности. Абсолютизм в России.",
-            "refs": [
-              "6-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Культура и искусство европейского Возрождения. Северное Возрождение.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-16",
+            "content": null
           },
           {
             "number": 17,
             "title": "Реформация: основные идеи, представители, предпосылки (Я. Гус, Дж. Уиклифф, Д. Савонарола). Реформация в Германии. Реформация в Швейцарии.",
-            "refs": [
-              "6-10"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-17",
+            "content": null
           },
           {
             "number": 18,
             "title": "Контрреформация в Европе. Создание новых монашеских орденов. Религиозные войны в Германии и Франции. Основные вехи: Аугсбургский мир, Варфоломеевская ночь, Нантский эдикт.",
-            "refs": [
-              "6-10"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-18",
+            "content": null
           },
           {
             "number": 19,
             "title": "Война за независимость в Нидерландах. «Золотой век» Нидерландов.",
-            "refs": [
-              "6-17"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-19",
+            "content": null
           },
           {
             "number": 20,
             "title": "Научная революция XVII в. и её влияние на общественную мысль XVII в.",
-            "refs": [
-              "6-13"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-20",
+            "content": null
           },
           {
             "number": 21,
             "title": "Английская революция середины XVII в. Славная революция XVII в.",
-            "refs": [
-              "6-16"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-21",
+            "content": null
           },
           {
             "number": 22,
             "title": "Военная революция XVII в. Складывание централизованных государств и бюрократий. Концепция Ч. Тилли о «капитале и государственном принуждении».",
-            "refs": [
-              "6-14",
-              "6-9"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-22",
+            "content": null
           },
           {
             "number": 23,
             "title": "Тридцатилетняя война (1618–1648). Вестфальский мир. Складывание национальных государств и современной системы международных отношений.",
-            "refs": [
-              "6-14",
-              "2-7"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "oct2026-b2-23",
+            "content": null
           },
           {
             "number": 24,
             "title": "Развитие России в XVII в.: Смутное время и складывание абсолютной монархий.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "oct2026-b2-24",
+            "content": null
           }
         ]
       }
@@ -1141,145 +1248,146 @@ const exams=[
           {
             "number": 1,
             "title": "Интеллектуальное влияние Просвещения на формирование западного общества в эпоху Модерна. Особенности Просвещения в разных странах (Англия, Франция, Германия, Россия). Контрпросвещение в трактовке И. Берлина.",
-            "refs": [
-              "6-15",
-              "1-23",
-              "1-24"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Представление о государственной политике в XVIII в. Просвещенный абсолютизм, меркантилизм и камерализм. Особенности развития тенденций в России (Петр I, Екатерина II) и мире.",
-            "refs": [
-              "1-28",
-              "6-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Причины, характер и итоги Французской революции конца XVIII в.",
-            "refs": [
-              "6-18"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Наполеоновские войны: предпосылки, ход, итоги. Венский конгресс и его влияние на систему международных отношений.",
-            "refs": [
-              "6-18"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Война за независимость североамериканских колоний Англии. Образование США. Национально-освободительное движение в Латинской Америке.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b1-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Промышленный переворот в Великобритании. Предпосылки, основные технологии, влияние на мировую экономику.",
-            "refs": [
-              "6-19"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Политика догоняющей модернизации: концепция эшелонов модернизации. Промышленная революция в Германии, Франции, России и других странах Европы.",
-            "refs": [
-              "6-19"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Европейские революции XIX в.: причины, ход, итоги и значение. Весна народов.",
-            "refs": [
-              "6-20"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Демографические изменения в XIX веке: изменения в семье и потреблении материальных благ. Демографический переход и урбанизация. Мальтузианство как демографическая модель аграрных обществ.",
-            "refs": [
-              "1-53",
-              "7-2",
-              "6-19"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Объединение Германии и Италии в XIX в. Формирование национального самосознания в государствах Европы.",
-            "refs": [
-              "6-21"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Колониальная политика в XVII–XX вв. Деколонизация как ключевая тенденция XX в.",
-            "refs": [
-              "6-12"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Великие реформы Александра II. Реформы С. Ю. Витте и П. А. Столыпина. Россия накануне революции.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b1-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Великая русская революция и Гражданская война в России: причины, ход, итоги.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b1-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Основные итоги Первой Мировой Войны. Общая характеристика социально-экономической и политической ситуации в мире после войны.",
-            "refs": [
-              "6-22"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Приход к власти фашистских режимов в Европе: основные реформы, последствия и итоги.",
-            "refs": [
-              "6-23"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Великая депрессия: причины, ход, последствия.",
-            "refs": [
-              "6-24"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-16",
+            "content": null
           },
           {
             "number": 17,
             "title": "Основные итоги Второй Мировой Войны. Общая характеристика социально-экономической и политической ситуации в мире после войны.",
-            "refs": [
-              "6-25"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-17",
+            "content": null
           },
           {
             "number": 18,
             "title": "Стагфляция и нефтяной кризис 1973 года.",
-            "refs": [
-              "4-17"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b1-18",
+            "content": null
           }
         ]
       },
@@ -1289,96 +1397,90 @@ const exams=[
           {
             "number": 1,
             "title": "Классический либерализм XVIII–XIX вв. (Дж. Локк, А. Токвиль, Дж. С. Милль). «Федералист» как американская либеральная традиция.",
-            "refs": [
-              "1-42",
-              "1-20"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Консерватизм XVIII–XIX вв. (Э. Бёрк, Ж. де Местр, Н. Карамзин).",
-            "refs": [
-              "1-36"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Зарождение и развитие социализма в XIX в.: от утопического социализма (А. Сен-Симон, М. Оуэн, Ш. Фурье) и марксизма (Ф. Энгельс, К. Маркс) к социал-демократии Э. Бернштейна.",
-            "refs": [
-              "1-34",
-              "1-37"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Анархизм в XIX в. (М. Штирнер, П. Ж. Прудон, М. Бакунин, П. Кропоткин)",
-            "refs": [
-              "1-35"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Классическая немецкая философия: И. Кант",
-            "refs": [
-              "1-29"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Классическая немецкая философия: Г. В. Гегель",
-            "refs": [
-              "1-33"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Философия иррационализма и «философия жизни»: А. Шопенгауэр, Ф. Ницше, А. Бергсон.",
-            "refs": [
-              "1-38",
-              "1-39"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Подходы к изучению науки: К. Поппер, Э. Мах, Т. Кун, П. Фейерабенд, И. Лакатос. Позитивизм, неопозитивизм и пост-позитивизм. Наука как религия в современном мире.",
-            "refs": [
-              "1-45"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Утилитаризм как общественно-политическая идея (И. Бентам, Дж. С. Милль)",
-            "refs": [
-              "1-41"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Осмысление «массового общества» и «восстание масс» Х. Ортега-и-Гассета. Осмысление кризиса Европы О. Шпенглером и цивилизационный подход в работах других авторов (Н. Данилевский, А. Тойнби, С. Хантингтон).",
-            "refs": [
-              "1-46",
-              "1-44"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Экзистенциализм (Ж. П. Сартр, М. Хайдеггер и абсурдизм (А. Камю): основные черты, предпосылки (С. Кьеркегор, Ф. М. Достоевский) и представители.",
-            "refs": [
-              "1-47",
-              "1-48",
-              "1-40"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b2-11",
+            "content": null
           },
           {
             "number": 12,
@@ -1386,7 +1488,8 @@ const exams=[
             "refs": [
               "1-51"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b2-12"
           },
           {
             "number": 13,
@@ -1394,7 +1497,8 @@ const exams=[
             "refs": [
               "1-63"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b2-13"
           }
         ]
       },
@@ -1404,19 +1508,18 @@ const exams=[
           {
             "number": 1,
             "title": "Виды налогов в Российской Федерации: прямые и косвенные; федеральные, региональные, местные. Элементы и функции налогообложения. Налоговые резиденты.",
-            "refs": [
-              "4-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Режимы налогообложения по налогу на прибыль и на доходы физических лиц (НДФЛ): ОСНО, УСН, самозанятость, прогрессивные ставки по НДФЛ. НДС в Российской Федерации: ставки налогообложения, НДС по УСН",
-            "refs": [
-              "4-3",
-              "4-4"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-2",
+            "content": null
           },
           {
             "number": 3,
@@ -1424,15 +1527,16 @@ const exams=[
             "refs": [
               "4-5"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b3-3"
           },
           {
             "number": 4,
             "title": "Налоговые вычеты в Российской Федерации: стандартный, социальный, инвестиционный, имущественный, профессиональный, при переносе на будущие периоды убытков.",
-            "refs": [
-              "4-7"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-4",
+            "content": null
           },
           {
             "number": 5,
@@ -1440,7 +1544,8 @@ const exams=[
             "refs": [
               "4-8"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b3-5"
           },
           {
             "number": 6,
@@ -1448,7 +1553,8 @@ const exams=[
             "refs": [
               "4-9"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b3-6"
           },
           {
             "number": 7,
@@ -1456,55 +1562,56 @@ const exams=[
             "refs": [
               "4-10"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b3-7"
           },
           {
             "number": 8,
             "title": "Совершенная и несовершенная конкуренция. Виды несовершенной конкуренции: дуополия, олигополия, монополия, монопсония, монополистическая конкуренция. Формулы расчета равновесия на различных рынках.",
-            "refs": [
-              "4-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Система национальных счетов и ВВП: методология расчета. Все формулы системы национальных счетов.",
-            "refs": [
-              "4-12"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Экономический рост: факторы и подходы к понятию экономического роста. Краткая история экономического роста. Экономическое чудо: примеры стран. Формулы расчета.",
-            "refs": [
-              "4-13"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Инфляция и основные причины инфляции. Сеньораж и инфляционный налог. Виды инфляции. Основные исторические примеры гиперинфляции. Дефляция и дефляционная спираль. Формулы расчета.",
-            "refs": [
-              "4-14"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Безработица и виды безработицы. Уровень безработицы. Способы борьбы с безработицей. Формулы расчета.",
-            "refs": [
-              "4-15"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Внешняя торговля, обменный курс, торговый баланс. Формулы расчета.",
-            "refs": [
-              "4-16"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "nov2026-b3-13",
+            "content": null
           },
           {
             "number": 14,
@@ -1512,7 +1619,8 @@ const exams=[
             "refs": [
               "4-17"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b3-14"
           },
           {
             "number": 15,
@@ -1520,7 +1628,8 @@ const exams=[
             "refs": [
               "4-18"
             ],
-            "partial": false
+            "partial": false,
+            "id": "nov2026-b3-15"
           }
         ]
       }
@@ -1536,246 +1645,242 @@ const exams=[
           {
             "number": 1,
             "title": "Основные правовые понятия (теория государства и права)",
-            "refs": [
-              "5-1",
-              "5-2",
-              "5-3",
-              "5-4",
-              "5-5",
-              "5-6",
-              "5-7",
-              "5-8"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Конституционный строй, права и изменение Конституции",
-            "refs": [
-              "5-10"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Федерация, органы власти и местное самоуправление",
-            "refs": [
-              "5-11",
-              "5-12"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Выборы, референдум и политические партии",
-            "refs": [
-              "5-29",
-              "2-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Гражданство, статус иностранцев и публичная служба",
-            "refs": [
-              "5-27"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Судебная защита и основы процесса",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Гражданин: правоспособность, дееспособность, представительство",
-            "refs": [
-              "5-13",
-              "5-14"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Предпринимательство, юридические лица и лицензирование",
-            "refs": [
-              "5-13",
-              "5-30"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Объекты гражданских прав и нематериальные блага",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Сделки: форма и недействительность",
-            "refs": [
-              "5-14"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Представительство, доверенность и сроки",
-            "refs": [
-              "5-14"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Право собственности и общая собственность",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Обязательства: исполнение, обеспечение и ответственность",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Договор: заключение и основные договорные модели",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Защита прав потребителей",
-            "refs": [
-              "5-26"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Причинение вреда и неосновательное обогащение",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-16",
+            "content": null
           },
           {
             "number": 17,
             "title": "Наследование",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-17",
+            "content": null
           },
           {
             "number": 18,
             "title": "Интеллектуальные права",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b1-18",
+            "content": null
           },
           {
             "number": 19,
             "title": "Персональные данные",
-            "refs": [
-              "5-28"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-19",
+            "content": null
           },
           {
             "number": 20,
             "title": "Брак и отношения супругов",
-            "refs": [
-              "5-15",
-              "5-16"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-20",
+            "content": null
           },
           {
             "number": 21,
             "title": "Происхождение детей, права ребёнка и обязанности родителей",
-            "refs": [
-              "5-18"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-21",
+            "content": null
           },
           {
             "number": 22,
             "title": "Алименты и устройство детей без попечения родителей",
-            "refs": [
-              "5-17",
-              "5-18"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-22",
+            "content": null
           },
           {
             "number": 23,
             "title": "Трудовые отношения и трудовой договор",
-            "refs": [
-              "5-19"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-23",
+            "content": null
           },
           {
             "number": 24,
             "title": "Рабочее время, отдых и оплата труда",
-            "refs": [
-              "5-20"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-24",
+            "content": null
           },
           {
             "number": 25,
             "title": "Трудовые гарантии, ответственность и защита",
-            "refs": [
-              "5-20",
-              "5-21"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-25",
+            "content": null
           },
           {
             "number": 26,
             "title": "Преступление: состав, субъект, вина и стадии",
-            "refs": [
-              "5-22",
-              "5-8"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-26",
+            "content": null
           },
           {
             "number": 27,
             "title": "Соучастие и обстоятельства, исключающие преступность",
-            "refs": [
-              "5-23"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-27",
+            "content": null
           },
           {
             "number": 28,
             "title": "Наказание, освобождение и типовые составы преступлений",
-            "refs": [
-              "5-23",
-              "5-24"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-28",
+            "content": null
           },
           {
             "number": 29,
             "title": "Административная ответственность",
-            "refs": [
-              "5-25"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-29",
+            "content": null
           },
           {
             "number": 30,
             "title": "Налоги, сборы, страховые взносы и специальные режимы",
-            "refs": [
-              "4-2",
-              "4-3",
-              "4-4",
-              "4-6",
-              "4-7"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b1-30",
+            "content": null
           }
         ]
       },
@@ -1785,127 +1890,122 @@ const exams=[
           {
             "number": 1,
             "title": "Искусственный интеллект: основные теоретические темы",
-            "refs": [
-              "7-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Машинный интеллект, понимание и сознание.",
-            "refs": [
-              "1-60",
-              "7-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Производительность, человеческий капитал и рынок труда под влиянием ИИ.",
-            "refs": [
-              "7-4",
-              "7-9",
-              "4-15"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Основные этические проблемы развития ИИ (42 проблемы)",
-            "refs": [
-              "7-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Основные тренды развития ИИ",
-            "refs": [
-              "7-9",
-              "7-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Численность населения и демографические показатели.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Воспроизводство населения и смена поколений.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Рождаемость и репродуктивное поведение.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Смертность и здоровье населения.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Продолжительность жизни и смежные показатели.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Половозрастная структура и демографические пирамиды.",
             "refs": [],
-            "partial": false
+            "partial": false,
+            "id": "dec2026-b2-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Старение населения и экономика поколений.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Миграция населения.",
-            "refs": [
-              "3-7",
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Урбанизация и расселение.",
-            "refs": [
-              "3-17",
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Демографические переходы.",
-            "refs": [
-              "7-2",
-              "1-53"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b2-15",
+            "content": null
           }
         ]
       },
@@ -1915,137 +2015,130 @@ const exams=[
           {
             "number": 1,
             "title": "Демографические проблемы современного мира.",
-            "refs": [
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-1",
+            "content": null
           },
           {
             "number": 2,
             "title": "Миграция и интеграция в современном обществе.",
-            "refs": [
-              "3-7",
-              "3-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-2",
+            "content": null
           },
           {
             "number": 3,
             "title": "Устойчивое развитие, циркулярная экономика и экологическая справедливость.",
-            "refs": [
-              "7-3"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-3",
+            "content": null
           },
           {
             "number": 4,
             "title": "Роботизация, автоматизация и будущее труда.",
-            "refs": [
-              "7-4"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-4",
+            "content": null
           },
           {
             "number": 5,
             "title": "Платформенная занятость и социальные гарантии.",
-            "refs": [
-              "7-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-5",
+            "content": null
           },
           {
             "number": 6,
             "title": "Бедность, неравенство и социальная справедливость.",
-            "refs": [
-              "7-5"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-6",
+            "content": null
           },
           {
             "number": 7,
             "title": "Цифровой контроль и проблема «цифровой диктатуры».",
-            "refs": [
-              "7-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-7",
+            "content": null
           },
           {
             "number": 8,
             "title": "Искусственный интеллект: ответственность и пределы делегирования решений.",
-            "refs": [
-              "7-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-8",
+            "content": null
           },
           {
             "number": 9,
             "title": "Искусственный интеллект в образовании, науке и творчестве.",
-            "refs": [
-              "7-9",
-              "3-15"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-9",
+            "content": null
           },
           {
             "number": 10,
             "title": "Современные медиа, постправда и доверие к информации.",
-            "refs": [
-              "7-15"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-10",
+            "content": null
           },
           {
             "number": 11,
             "title": "Демократия, технократия и эффективность государственного управления.",
-            "refs": [
-              "2-5",
-              "2-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-11",
+            "content": null
           },
           {
             "number": 12,
             "title": "Религия, светскость и культурное многообразие.",
-            "refs": [
-              "7-10",
-              "3-13"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-12",
+            "content": null
           },
           {
             "number": 13,
             "title": "Проблема начала и конца жизни в биоэтике.",
-            "refs": [
-              "7-12"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-13",
+            "content": null
           },
           {
             "number": 14,
             "title": "Генная инженерия, медицинские исследования и трансплантология.",
-            "refs": [
-              "7-13"
-            ],
-            "partial": false
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-14",
+            "content": null
           },
           {
             "number": 15,
             "title": "Права человека, безопасность и цели наказания.",
-            "refs": [
-              "7-14",
-              "5-23"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-15",
+            "content": null
           },
           {
             "number": 16,
             "title": "Международный порядок и глобальные кризисы.",
-            "refs": [
-              "7-16",
-              "7-1",
-              "2-25"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false,
+            "id": "dec2026-b3-16",
+            "content": null
           }
         ]
       }
@@ -2056,7 +2149,7 @@ const originalRender=render;
 const ticketIndex=new Map(ticketData.map(t=>[t.id,t]));
 const escape=escapeHTML;
 const count=e=>e.blocks.reduce((n,b)=>n+b.tickets.length,0);
-const status=t=>t.refs.length?(t.partial?'Есть материал по части темы':'Есть готовый материал'):'Материал пока не добавлен';
+const status=t=>t.refs.length?'Готовый билет · совпадает с программой':t.content?'Самостоятельный билет':'Нужно написать самостоятельный билет';
 const refLink=id=>{
  const t=ticketIndex.get(id);
  if(!t)return '';
@@ -2072,7 +2165,7 @@ function overview(){
 }
 function show(e){
  nav();
- shell('03 / EXAMINATION','Зачёт '+e.date,(e.subtitle||'Обществоведческие дисциплины')+' · '+count(e)+' билетов. Нумерация сохранена по документу.', '<div class="socium-exams"><button type="button" class="text-button exam-back" data-page="exams">← Все зачёты</button><div class="exam-block-menu" aria-label="Блоки зачёта">'+e.blocks.map((b,i)=>'<button type="button" class="account-outline" data-exam-block="'+i+'">'+escape(b.name)+' <span>· '+b.tickets.length+'</span></button>').join('')+'</div>'+e.blocks.map((b,i)=>'<section class="exam-block" id="exam-block-'+i+'"><div class="section-heading"><div><h2>'+escape(b.name)+'</h2><p class="small-label">'+b.tickets.length+' БИЛЕТОВ</p></div></div><div class="ticket-list">'+b.tickets.map(t=>'<article class="ticket exam-ticket"><h3><span class="exam-number">Билет '+t.number+'</span>'+escape(t.title)+'</h3><p class="exam-status '+(t.refs.length?(t.partial?'partial':'ready'):'missing')+'">'+status(t)+'</p>'+(t.refs.length?'<div class="exam-references">'+t.refs.map(refLink).join('')+'</div>':'')+'</article>').join('')+'</div></section>').join('')+'</div>');
+ shell('03 / EXAMINATION','Зачёт '+e.date,(e.subtitle||'Обществоведческие дисциплины')+' · '+count(e)+' билетов. Нумерация сохранена по документу. Ссылки есть только у совпадающих билетов.', '<div class="socium-exams"><button type="button" class="text-button exam-back" data-page="exams">← Все зачёты</button><div class="exam-block-menu" aria-label="Блоки зачёта">'+e.blocks.map((b,i)=>'<button type="button" class="account-outline" data-exam-block="'+i+'">'+escape(b.name)+' <span>· '+b.tickets.length+'</span></button>').join('')+'</div>'+e.blocks.map((b,i)=>'<section class="exam-block" id="exam-block-'+i+'"><div class="section-heading"><div><h2>'+escape(b.name)+'</h2><p class="small-label">'+b.tickets.length+' БИЛЕТОВ</p></div></div><div class="ticket-list">'+b.tickets.map(t=>'<article class="ticket exam-ticket" id="exam-ticket-'+escape(t.id)+'"><h3><span class="exam-number">Билет '+t.number+'</span>'+escape(t.title)+'</h3><p class="exam-status '+(t.refs.length||t.content?'ready':'missing')+'">'+status(t)+'</p>'+(t.refs.length?'<div class="exam-references">'+t.refs.map(refLink).join('')+'</div>':t.content?'<div class="ticket-content">'+t.content+'</div>':'')+'</article>').join('')+'</div></section>').join('')+'</div>');
  document.querySelectorAll('[data-exam-block]').forEach(b=>b.addEventListener('click',()=>document.getElementById('exam-block-'+b.dataset.examBlock)?.scrollIntoView({behavior:'smooth',block:'start'})));
 }
 render=function(page){
