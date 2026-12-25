@@ -1,0 +1,24 @@
+/* Exam views use the original SOCIUM paper-and-navy design. */
+.socium-exams .exam-card h3{font-size:clamp(23px,3vw,30px)}
+.socium-exams .exam-card-blocks{list-style:none;padding:0;margin:18px 0;color:var(--ink);font-size:14px;line-height:1.55}
+.socium-exams .exam-card-blocks li{display:flex;justify-content:space-between;gap:14px;padding:8px 0;border-bottom:1px solid var(--line)}
+.socium-exams .exam-card-blocks li span{color:var(--muted);font-variant-numeric:tabular-nums}
+.socium-exams .exam-back{padding-left:0;margin-bottom:12px}
+.socium-exams .exam-block-menu{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 30px}
+.socium-exams .exam-block-menu button{text-align:left;white-space:normal;line-height:1.5}
+.socium-exams .exam-block{scroll-margin-top:110px;margin:32px 0 44px}
+.socium-exams .exam-block .section-heading{margin-bottom:14px}
+.socium-exams .exam-block h2{color:var(--navy);font:500 clamp(22px,3vw,30px)/1.35 "Playfair Display",Georgia,serif;margin:0 0 7px}
+.socium-exams .exam-block .small-label{margin:0}
+.socium-exams .exam-ticket h3{font:600 16px/1.5 "DM Sans",sans-serif;color:var(--navy);margin:0;overflow-wrap:anywhere}
+.socium-exams .exam-number{display:block;color:#86775e;font-size:12px;font-weight:600;margin-bottom:5px}
+.socium-exams .exam-status{font-size:12px;margin:8px 0 0}
+.socium-exams .exam-status.ready{color:#365d51}
+.socium-exams .exam-status.partial{color:#846a3e}
+.socium-exams .exam-status.missing{color:var(--muted)}
+.socium-exams .exam-references{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:7px;margin-top:12px}
+.socium-exams .exam-reference{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:5px;padding:11px 13px;border:1px solid #d5dfe6;background:#f4f6f8;color:var(--navy);border-radius:3px;line-height:1.4;overflow-wrap:anywhere}
+.socium-exams .exam-reference:hover,.socium-exams .exam-reference:focus-visible{background:#e8eef3;border-color:#8399aa}
+.socium-exams .exam-reference-label{font-size:11px;color:#526b7a}
+.socium-exams .exam-reference-title{font-size:13px;font-weight:600}
+@media (max-width:640px){.socium-exams .exam-ticket{padding:16px}.socium-exams .exam-block{scroll-margin-top:90px}}
