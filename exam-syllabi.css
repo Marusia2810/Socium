@@ -10,7 +10,7 @@
 .socium-exams .exam-block .section-heading{margin-bottom:14px}
 .socium-exams .exam-block h2{color:var(--navy);font:500 clamp(22px,3vw,30px)/1.35 "Playfair Display",Georgia,serif;margin:0 0 7px}
 .socium-exams .exam-block .small-label{margin:0}
-.socium-exams .exam-ticket h3{font:600 16px/1.5 "DM Sans",sans-serif;color:var(--navy);margin:0;overflow-wrap:anywhere}
+.socium-exams .exam-ticket > h3,.socium-exams .exam-ticket > summary{font:600 16px/1.5 "DM Sans",sans-serif;color:var(--navy);margin:0;overflow-wrap:anywhere}
 .socium-exams .exam-number{display:block;color:#86775e;font-size:12px;font-weight:600;margin-bottom:5px}
 .socium-exams .exam-status{font-size:12px;margin:8px 0 0}
 .socium-exams .exam-status.ready{color:#365d51}
@@ -22,3 +22,6 @@
 .socium-exams .exam-reference-label{font-size:11px;color:#526b7a}
 .socium-exams .exam-reference-title{font-size:13px;font-weight:600}
 @media (max-width:640px){.socium-exams .exam-ticket{padding:16px}.socium-exams .exam-block{scroll-margin-top:90px}}
+
+.socium-exams .exam-ticket > summary{cursor:pointer}
+.socium-exams .exam-ticket > summary .exam-number{display:inline-block;margin-right:8px}
