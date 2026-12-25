@@ -9,13 +9,19 @@
     /^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey || '') &&
     typeof window.supabase?.createClient === 'function';
   // Auth removes the invitation/recovery fragment as it establishes a session.
-  let linkType = new URLSearchParams(location.hash.slice(1)).get('type');
+  const siteUrl = 'https://marusia2810.github.io/Socium/';
+  const hashParams = new URLSearchParams(location.hash.slice(1));
+  const queryParams = new URLSearchParams(location.search || '');
+  let linkType = hashParams.get('type') || queryParams.get('type');
+  const linkError = hashParams.has('error') || hashParams.has('error_code') || queryParams.has('error') || queryParams.has('error_code');
+  const expiredLinkMessage = 'Ссылка для входа устарела, уже использована или недействительна. Нажми «Получить новую ссылку / Восстановить пароль» и укажи приглашённую почту.';
+  let inviteArrival = ['invite','recovery'].includes(linkType);
   let client = usable ? window.supabase.createClient(cfg.url, cfg.publishableKey, {
     auth: { persistSession:true, autoRefreshToken:true, detectSessionInUrl:true }
   }) : null;
-  let page = ['invite','recovery'].includes(linkType) ? 'profile' : 'home';
+  let page = (inviteArrival || linkError) ? 'profile' : 'home';
   let phase = client ? 'loading' : 'unconfigured';
-  let member = null, accountId = null, email = '', errorText = '', notice = '', recovery = ['invite','recovery'].includes(linkType);
+  let member = null, accountId = null, email = '', errorText = linkError ? expiredLinkMessage : '', notice = '', recovery = inviteArrival && !linkError;
   let generation = 0, pending = false;
   const guestProgress = () => {
     try { return [...new Set(JSON.parse(localStorage.getItem('socium-completed') || '[]'))].filter(id => validIds.has(id)); }
@@ -74,7 +80,7 @@
       (notice ? '<p class="account-notice">'+clean(notice)+'</p>' : '')+'</div>';
   }
   function passwordForm() {
-    return '<form id="account-password-form" class="account-form"><label>Новый пароль<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="action" type="submit">Сохранить пароль</button></form>';
+    return '<form id="account-password-form" class="account-form"><label>Новый пароль (не менее 12 символов)<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="action" type="submit">Сохранить пароль</button></form>';
   }
   function renderProfile() {
     syncChat();
@@ -92,7 +98,7 @@
     }
     if (phase !== 'member') {
       const conn = phase === 'error' ? '<button class="action" data-account-action="retry">Повторить подключение</button>' : '';
-      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Забыли пароль?</button><div id="account-reset-slot"></div>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор; саморегистрация в SOCIUM не предусмотрена.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
+      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Получить новую ссылку / Восстановить пароль</button><div id="account-reset-slot"></div>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор; саморегистрация в SOCIUM не предусмотрена.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
       return;
     }
     const ids=progress();
@@ -129,6 +135,7 @@
     const turn=++generation;
     pending=false;
     if(!session?.user) {
+      if (inviteArrival) { errorText=expiredLinkMessage; inviteArrival=false; linkType=''; }
       phase=client?'guest':'unconfigured'; member=null;accountId=null;email='';recovery=false;
       completed=guestProgress(); rerender(); return;
     }
@@ -152,9 +159,10 @@
         await client.auth.signOut({scope:'local'});
         rerender(); return;
       }
+      inviteArrival=false;
       accountId=id;member={display_name:profile?.display_name || 'Участник',role};email=session.user.email||'';
       completed=[...new Set((rows||[]).map(r=>r.ticket_id))].filter(x=>validIds.has(x));
-      phase='member';errorText='';rerender();
+      phase='member';if(!linkError)errorText='';rerender();
     } catch {
       if(turn!==generation)return;
       phase='error'; member=null;accountId=null;completed=guestProgress();
@@ -164,7 +172,7 @@
   }
   syncChat();
   if(client) {
-    if(recovery)render('profile');
+    if(recovery || linkError)render('profile');
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='TOKEN_REFRESHED'||event==='USER_UPDATED')return;
       if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&['invite','recovery'].includes(linkType))) { recovery=true;page='profile';linkType=''; }
@@ -217,15 +225,15 @@
         if(error||!result?.success){errorText='Не удалось отправить приглашение. Проверь почту и настройки отправки писем в Supabase.';renderProfile();return;}
         notice='Приглашение отправлено. Участник задаст пароль самостоятельно.';renderProfile();
       } else if(form.id==='account-reset-form') {
-        const {error}=await client.auth.resetPasswordForEmail(String(data.get('email')).trim(),{redirectTo:location.origin+location.pathname});
+        const {error}=await client.auth.resetPasswordForEmail(String(data.get('email')).trim(),{redirectTo:siteUrl});
         if(error)throw new Error('reset');
-        notice='Если аккаунт существует, на указанную почту придёт письмо для восстановления.'; renderProfile();
+        notice='Если аккаунт существует, на указанную почту придёт новая ссылка. Открой последнее письмо на том же устройстве и задай пароль.'; renderProfile();
       } else {
         const password=String(data.get('password'));
         if(password.length<12)throw new Error('password');
         const {error}=await client.auth.updateUser({password});
         if(error)throw new Error('password');
-        recovery=false;notice='Пароль изменён.';renderProfile();
+        recovery=false;inviteArrival=false;linkType='';notice='Пароль сохранён.';renderProfile();
       }
     } catch {errorText='Не удалось выполнить действие. Проверь данные и подключение.';renderProfile();}
     finally {pending=false;if(submit?.isConnected)submit.disabled=false;form.querySelectorAll('input[type=password]').forEach(x=>x.value='');}
