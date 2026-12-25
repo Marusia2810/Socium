@@ -229,7 +229,7 @@
     document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='practice'));
     document.getElementById('nav')?.classList.remove('open');
     shell('05 / PRACTICE','Практика','Закрепляй материал с помощью карточек из всех билетов.',
-      '<div class="glossary-root" id="practice-root"><div class="practice-head"><div><h2>Карточки терминов</h2><p>'+new Set(entries.map(r=>r.key)).size+' терминов · '+entries.length+' формулировок</p></div><button class="gloss-ticket-button" data-page="glossary">Открыть словарь ↗</button></div>'+
+      '<section class="content-card socium-textquiz-entry"><div><h3>Угадай автора и текст</h3><p>35 произведений из списков обязательного чтения · два режима тренировки</p></div><button class="action" data-page="text-quiz">Начать тренировку →</button></section><div class="glossary-root" id="practice-root"><div class="practice-head"><div><h2>Карточки терминов</h2><p>'+new Set(entries.map(r=>r.key)).size+' терминов · '+entries.length+' формулировок</p></div><button class="gloss-ticket-button" data-page="glossary">Открыть словарь ↗</button></div>'+
       '<div class="gloss-controls"><div class="gloss-filters"><label>Дисциплина<select id="practice-subject"><option value="">Все дисциплины</option>'+
       subjectNames.map(s=>'<option value="'+clean(s)+'">'+clean(s)+'</option>').join('')+'</select></label>'+
       '<label>Тема<select id="practice-topic">'+practiceTopics()+'</select></label></div>'+
@@ -242,7 +242,7 @@
       '<div class="practice-nav"><button type="button" class="gloss-ticket-button" id="practice-prev">← Назад</button>'+
       '<button type="button" class="gloss-reset" id="practice-first">Сначала</button>'+
       '<button type="button" class="gloss-ticket-button" id="practice-next">Далее →</button></div></div>'+
-      '<div class="content-card" style="margin-top:24px"><span class="small-label">SELF-CHECK</span><h3>Проверка знаний</h3><p>Тесты с автоматической проверкой появятся в следующей версии.</p></div>');
+      '');
     const get=id=>document.getElementById(id);
     const subject=get('practice-subject'), topic=get('practice-topic'), order=get('practice-order');
     subject.value=practice.subject;topic.value=practice.topic;order.value=practice.order;
