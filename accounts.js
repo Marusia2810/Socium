@@ -29,7 +29,11 @@
   };
   const clean = value => escapeHTML(String(value ?? ''));
   const progress = () => [...new Set(completed)].filter(id => validIds.has(id));
-  const profileTitle = () => member?.display_name || 'Участник';
+  const profileTitle = () => {
+    const parts=String(member?.display_name||'').trim().split(/\s+/).filter(Boolean);
+    const firstName=parts[1]||parts[0]||'';
+    return firstName&&firstName!=='Участник' ? firstName+', рады снова Вас видеть!' : 'Рады снова Вас видеть!';
+  };
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
   const syncChat = () => window.SOCIUM_CHAT?.setAccount({client,phase,id:accountId,role:member?.role,recovery});
