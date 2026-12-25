@@ -36,7 +36,7 @@
   };
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
-  const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); };
+  const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); window.SOCIUM_DAILY?.setAccount(state); };
   const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',member:'Участник'};
   const rosterStatuses = {joined:'Вошёл в аккаунт',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
@@ -88,6 +88,7 @@
   }
   function renderProfile() {
     window.SOCIUM_FEEDBACK?.leave();
+    window.SOCIUM_DAILY?.leave();
     syncChat();
     if (!client) {
       shell('06 / PERSONAL SPACE','Мой профиль','Система аккаунтов подготовлена, но ещё не подключена.', '<div class="content-card account-card"><h3>Сервер пока не настроен</h3><p>Твой прежний локальный прогресс сохранён. Личные аккаунты станут доступны после подключения защищённой базы данных.</p><div class="progress-track"><div class="progress-fill" style="width:'+guestProgress().length/213*100+'%"></div></div><p>'+guestProgress().length+' из 213 билетов изучено на этом устройстве</p></div>');
@@ -129,7 +130,9 @@
       return;
     }
     if(next!=='feedback')window.SOCIUM_FEEDBACK?.leave();
+    if(next!=='daily')window.SOCIUM_DAILY?.leave();
     page = next;
+    if(next==='daily'&&window.SOCIUM_DAILY)return window.SOCIUM_DAILY.render();
     if(next==='feedback'&&window.SOCIUM_FEEDBACK){
       document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='feedback'));
       document.getElementById('nav')?.classList.remove('open');
