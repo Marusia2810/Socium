@@ -1,0 +1,22 @@
+.daily-home{margin:28px 0;padding:24px;display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border:1px solid var(--line);background:#f7f5ef;border-left:4px solid #263d54}
+.daily-home h2{color:var(--navy);font:600 28px/1.3 "Playfair Display",Georgia,serif;margin:4px 0 7px}.daily-home p{color:#586674;font-size:14px;line-height:1.55;margin:0}.daily-home .action{margin:0}
+.socium-daily{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,.8fr);gap:22px;align-items:start}
+.daily-meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#586674;font-size:13px;border-bottom:1px solid var(--line);padding-bottom:12px}
+.daily-question{border:0;border-bottom:1px solid var(--line);margin:18px 0;padding:0 0 18px;min-width:0}
+.daily-question legend{width:100%;padding:0;margin:0 0 10px}
+.daily-discipline{display:block;color:#586674;font-size:12px;font-weight:600;margin-bottom:8px}
+.daily-qtitle,.daily-question h3{display:block;color:var(--navy);font:600 20px/1.4 "Playfair Display",Georgia,serif;overflow-wrap:anywhere;margin:0 0 8px}
+.daily-option{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);background:white;border-radius:4px;margin:6px 0;cursor:pointer;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.daily-option:has(input:checked){background:#e8eef3;border-color:#627b91}
+.daily-option input{accent-color:#263d54;flex-shrink:0}
+.daily-note{font-size:12px!important;color:#586674!important;line-height:1.55}
+.daily-task button:disabled{opacity:.5;cursor:default}
+.daily-rank-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.daily-rank-head h2{font:600 25px/1.25 "Playfair Display",Georgia,serif;color:var(--navy);margin:0}
+.daily-table-wrap{overflow:auto}.daily-table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}.daily-table th{color:#53616c;font-size:12px;font-weight:600}.daily-table td,.daily-table th{padding:10px 6px;border-bottom:1px solid var(--line)}.daily-table td:last-child,.daily-table th:last-child{text-align:right;white-space:nowrap}.daily-table td:first-child{width:44px;font-weight:600}.daily-own{background:#e8eef3}.daily-table td span{font-size:11px;color:#586674}
+.daily-score{display:flex;align-items:center;gap:14px;background:#edf0f3;padding:16px;margin-top:12px;border-left:3px solid #627b91}.daily-score strong{font:600 32px/1.2 "Playfair Display",Georgia,serif;white-space:nowrap;color:var(--navy)}.daily-score span{font-size:13px}
+.daily-result{display:inline-block;padding:4px 8px;border-radius:4px;font-size:12px;font-weight:600}.daily-result.good{color:#345a42;background:#e8f1e9}.daily-result.bad{color:#843636;background:#f8eaea}.daily-explanation{background:#f7f5ef;padding:10px;font-size:14px!important}
+#socium-daily-root [hidden]{display:none!important}
+@media(min-width:851px) and (max-width:1450px){.topbar nav{flex-wrap:wrap;justify-content:center}.topbar{gap:12px}.topbar .edition{display:none}}
+@media(max-width:850px){.socium-daily{grid-template-columns:1fr}}
+@media(max-width:600px){.daily-home{padding:18px}.daily-qtitle,.daily-question h3{font-size:18px}}
