@@ -24,7 +24,7 @@
 .socium-chat-message.own{align-self:flex-end;background:#e8eef3;border-color:#cddae4;border-radius:4px 4px 0 4px}
 .socium-chat-message.flagged{border-left:3px solid #b4763b}
 .socium-chat-message-meta{display:flex;align-items:baseline;gap:9px;justify-content:space-between;flex-wrap:wrap}
-.socium-chat-message-meta strong{font-size:12px;color:#182f44}
+.socium-chat-message-meta strong{font-size:13px;font-weight:700;color:#182f44;min-width:0;overflow-wrap:anywhere}
 .socium-chat-message-meta time{font-size:10px;color:#626b73;white-space:nowrap}
 .socium-chat-message p{margin:6px 0 2px;color:#26313a;font-size:14px;line-height:1.52;white-space:pre-wrap;overflow-wrap:anywhere}
 .socium-chat-message-actions{display:flex;gap:10px;justify-content:flex-end;align-items:center;flex-wrap:wrap}
