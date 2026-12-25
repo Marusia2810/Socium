@@ -6,7 +6,7 @@ const exams=[
   {
     "id": "sep2026",
     "date": "07.09–13.09.2026",
-    "subtitle": "Очная программа ОЦ «Взлёт»",
+    "subtitle": "Очная программа ОЦ «Взлёт» · учебники Медведева",
     "blocks": [
       {
         "name": "Учебник (9 класс)",
@@ -14,187 +14,116 @@ const exams=[
           {
             "number": 1,
             "title": "Человек",
-            "refs": [
-              "3-1",
-              "3-5"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 2,
             "title": "Как устроено общество?",
-            "refs": [
-              "3-16",
-              "3-2",
-              "3-6",
-              "3-7",
-              "3-12",
-              "3-3"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 3,
             "title": "Традиционные ценности российского общества",
-            "refs": [
-              "3-9",
-              "3-12",
-              "3-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 4,
             "title": "Информационное пространство современного общества",
-            "refs": [
-              "7-15",
-              "7-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 5,
             "title": "Государство",
-            "refs": [
-              "5-1",
-              "2-7",
-              "2-8",
-              "2-4"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 6,
             "title": "Основы организации государственной власти в России",
-            "refs": [
-              "2-17",
-              "5-11"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 7,
             "title": "Цифровое государство",
-            "refs": [
-              "7-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 8,
             "title": "Нормы и отрасли права. Правоотношения",
-            "refs": [
-              "5-3",
-              "5-4",
-              "5-5",
-              "5-6",
-              "5-7"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 9,
             "title": "Правонарушения и юридическая ответственность",
-            "refs": [
-              "5-8",
-              "5-22",
-              "5-25"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 10,
             "title": "Гражданин и гражданство",
-            "refs": [
-              "5-27",
-              "5-10",
-              "2-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 11,
             "title": "Культура. Искусство",
-            "refs": [
-              "3-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 12,
             "title": "Религия",
-            "refs": [
-              "3-13",
-              "7-10"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 13,
             "title": "Образование",
-            "refs": [
-              "3-15"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 14,
             "title": "Наука",
-            "refs": [
-              "3-14"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 15,
             "title": "Хозяйственная система",
-            "refs": [
-              "4-8",
-              "4-9",
-              "4-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 16,
             "title": "Государство в экономике",
-            "refs": [
-              "4-14",
-              "4-5",
-              "4-2",
-              "4-10"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 17,
             "title": "Семья в экономике",
-            "refs": [
-              "4-1",
-              "4-15",
-              "5-26"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 18,
             "title": "Россия – страна возможностей: технологическое развитие и суверенитет",
-            "refs": [
-              "7-9",
-              "7-4",
-              "6-27"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 19,
             "title": "Россия в многополярном мире",
-            "refs": [
-              "7-16",
-              "2-25",
-              "7-2"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           }
         ]
       },
@@ -204,23 +133,14 @@ const exams=[
           {
             "number": 20,
             "title": "Сознание человека. Мировоззрение и ценности",
-            "refs": [
-              "1-60",
-              "1-57",
-              "3-3"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 21,
             "title": "Мнение или знание? Способы познания окружающего мира",
-            "refs": [
-              "1-14",
-              "1-15",
-              "1-20",
-              "1-29"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 22,
@@ -231,156 +151,97 @@ const exams=[
           {
             "number": 23,
             "title": "Деятельность человека как способ существования личности",
-            "refs": [
-              "3-1",
-              "3-5"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 24,
             "title": "Общество как система. Человек в системе социальных взаимодействий",
-            "refs": [
-              "3-16",
-              "3-6",
-              "3-7",
-              "3-8",
-              "3-12"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 25,
             "title": "Государственная политика в сфере культуры",
-            "refs": [
-              "3-9"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 26,
             "title": "Экономика как наука и хозяйство",
-            "refs": [
-              "4-12",
-              "4-13",
-              "4-18",
-              "4-15"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 27,
             "title": "Рыночный механизм",
-            "refs": [
-              "4-9",
-              "4-11"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 28,
             "title": "Предпринимательская деятельность",
-            "refs": [
-              "5-13",
-              "4-8",
-              "4-3"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 29,
             "title": "Банковская система. Финансовые услуги и страхование",
-            "refs": [
-              "4-1"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 30,
             "title": "Современная российская экономика и денежно-кредитная политика Банка России",
-            "refs": [
-              "4-5",
-              "4-10"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 31,
             "title": "Политическая система общества",
-            "refs": [
-              "2-1",
-              "2-2",
-              "2-3",
-              "2-16",
-              "2-21",
-              "1-59"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 32,
             "title": "Политическая идеология",
-            "refs": [
-              "2-23"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 33,
             "title": "Политические партии, общественно-политические организации и движения",
-            "refs": [
-              "2-11",
-              "2-12",
-              "2-15"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 34,
             "title": "Избирательная система",
-            "refs": [
-              "2-9",
-              "2-10"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 35,
             "title": "Гражданское право",
-            "refs": [
-              "5-6",
-              "5-13",
-              "5-14"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 36,
             "title": "Семейное право",
-            "refs": [
-              "5-15",
-              "5-16",
-              "5-17",
-              "5-18"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 37,
             "title": "Трудовое право",
-            "refs": [
-              "5-19",
-              "5-20",
-              "5-21"
-            ],
+            "refs": [],
             "partial": false
           },
           {
             "number": 38,
             "title": "Административное право",
-            "refs": [
-              "5-25"
-            ],
+            "refs": [],
             "partial": false
           },
           {
@@ -392,22 +253,13 @@ const exams=[
           {
             "number": 40,
             "title": "Финансовое право",
-            "refs": [
-              "4-2",
-              "4-3",
-              "4-4",
-              "4-6"
-            ],
-            "partial": true
+            "refs": [],
+            "partial": false
           },
           {
             "number": 41,
             "title": "Уголовное право",
-            "refs": [
-              "5-22",
-              "5-23",
-              "5-24"
-            ],
+            "refs": [],
             "partial": false
           },
           {
