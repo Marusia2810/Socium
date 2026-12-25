@@ -3,6 +3,8 @@
   'use strict';
   const root=document.getElementById('app');
   if(!root||typeof SOCIUM_TICKET_QUIZZES==='undefined')return;
+  // Include separately authored exam tickets without changing the existing quizzes.
+  Object.assign(SOCIUM_TICKET_QUIZZES, window.SOCIUM_EXAM_QUIZZES || {});
   const states=new Map();
   const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const letters=['А','Б','В','Г'];
