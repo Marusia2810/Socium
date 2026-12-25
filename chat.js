@@ -69,7 +69,7 @@
       const own=row.author_id===account.id,flag=reported.has(row.id);
       const deleteButton=(own||moderator())?'<button type="button" data-chat-delete="'+esc(row.id)+'">Удалить</button>':'';
       const reportButton=own?'':flag?'<span class="socium-chat-reported">'+(moderator()?'Есть жалоба':'Жалоба отправлена')+'</span>':'<button type="button" data-chat-report="'+esc(row.id)+'">Пожаловаться</button>';
-      return '<article class="socium-chat-message'+(own?' own':'')+(flag&&moderator()?' flagged':'')+'"><div class="socium-chat-message-meta"><strong>'+esc(own?'Вы':row.author_name||'Участник')+'</strong><time datetime="'+esc(row.created_at)+'">'+esc(dateText(row.created_at))+'</time></div><p>'+esc(row.body)+'</p><div class="socium-chat-message-actions">'+reportButton+deleteButton+'</div></article>';
+      return '<article class="socium-chat-message'+(own?' own':'')+(flag&&moderator()?' flagged':'')+'"><div class="socium-chat-message-meta"><strong>'+esc((String(row.author_name||'').trim()||'Участник')+(own?' (вы)':''))+'</strong><time datetime="'+esc(row.created_at)+'">'+esc(dateText(row.created_at))+'</time></div><p>'+esc(row.body)+'</p><div class="socium-chat-message-actions">'+reportButton+deleteButton+'</div></article>';
     }).join(''):'<p class="socium-chat-empty">Пока сообщений нет. Начни обсуждение учебной темы.</p>';
     if(bottom)messages.scrollTop=messages.scrollHeight;else messages.scrollTop=oldTop;
   }
