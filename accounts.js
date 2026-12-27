@@ -25,6 +25,7 @@
   let phase = client ? 'loading' : 'unconfigured';
   let member = null, accountId = null, email = '', errorText = linkError ? expiredLinkMessage : '', notice = '', recovery = inviteArrival && !linkError;
   let generation = 0, pending = false, temporaryAccess = null;
+  let codeFormOpen=false, codeEmail='';
   const guestProgress = () => {
     try { return [...new Set(JSON.parse(localStorage.getItem('socium-completed') || '[]'))].filter(id => validIds.has(id)); }
     catch { return []; }
@@ -40,7 +41,7 @@
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
   const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); window.SOCIUM_DAILY?.setAccount(state); const quizAccount={phase,id:accountId}; window.SOCIUM_QUIZ_ACCOUNT=quizAccount; window.SOCIUM_TICKET_QUIZ_PROGRESS?.setAccount(quizAccount); };
   const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',teacher:'Учитель',member:'Ученик'};
-  const rosterStatuses = {joined:'Вход зарегистрирован',temporary:'Ожидает смены пароля',expired:'Временный пароль истёк',activated:'Пароль установлен',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
+  const rosterStatuses = {joined:'Вход зарегистрирован',temporary:'Ожидает активации',expired:'Временный доступ истёк',activated:'Пароль установлен',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
   const rosterSection = () => '<section class="content-card account-card account-roster"><div class="account-roster-heading"><div><h3>Участники и приглашения</h3><p>Список аккаунтов и история отправленных тобой приглашений.</p></div><button type="button" class="account-outline" data-account-action="roster-refresh">Обновить список</button></div><div id="account-roster-slot" aria-live="polite"></div></section>';
   function rosterDate(value) {
@@ -115,6 +116,11 @@
       return;
     }
     if (phase === 'temporary') {
+      if(temporaryAccess?.mode==='code'){
+        codeFormOpen=true;codeEmail=email;
+        shell('06 / PERSONAL SPACE','Активация аккаунта','Вход по одноразовому коду.', '<div class="content-card account-card"><p>Для этого аккаунта выдан одноразовый код. Выйди из текущего сеанса и выбери «Войти по коду».</p><button class="action" data-account-action="logout">Выйти и войти по коду</button></div>');
+        return;
+      }
       const expired=Date.parse(temporaryAccess?.expires_at)<=Date.now();
       shell('06 / PERSONAL SPACE','Установи свой пароль','Для доступа к личному кабинету замени временный пароль.', '<div class="content-card account-card">'+messages()+(expired?'<p class="account-error">Временный пароль истёк. Попроси администратора выдать новый.</p>':'<form id="account-activate-form" class="account-form"><label>Временный пароль<input type="password" name="temporary_password" autocomplete="current-password" maxlength="128" required></label><label>Новый пароль (от 12 символов)<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><label>Повтори новый пароль<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="action" type="submit">Установить пароль</button></form>')+'<button class="account-outline" data-account-action="logout">Выйти</button></div>');return;
     }
@@ -124,7 +130,7 @@
     }
     if (phase !== 'member') {
       const conn = phase === 'error' ? '<button class="action" data-account-action="retry">Повторить подключение</button>' : '';
-      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Получить новую ссылку / Восстановить пароль</button><div id="account-reset-slot"></div>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор; саморегистрация в SOCIUM не предусмотрена.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
+      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Получить новую ссылку / Восстановить пароль</button><div id="account-reset-slot"></div><details class="account-code-form"'+(codeFormOpen?' open':'')+'><summary>Войти по коду</summary><p>Введи четырёхзначный код от администратора и придумай свой пароль. Код действует 30 минут.</p><form id="account-code-form" class="account-form"><label>Электронная почта<input type="email" name="email" autocomplete="username" required maxlength="254" value="'+clean(codeEmail)+'"></label><label>Код доступа<input name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" placeholder="0000" required></label><label>Новый пароль (от 12 символов)<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><label>Повтори пароль<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button type="submit" class="action">Активировать и войти</button></form></details>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор; саморегистрация в SOCIUM не предусмотрена.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
       return;
     }
     const ids=progress().filter(id=>coreIds.has(id));
@@ -134,7 +140,7 @@
     }).join('');
     const examGroups=examProgress?.groups(progress())||[];
     const examSection=examGroups.length?'<h3 style="margin-top:24px">Билеты зачётов</h3>'+examGroups.map(g=>'<div class="account-progress-row"><div><strong>'+clean(g.title)+'</strong><span>'+g.count+' / '+g.total+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+g.count/g.total*100+'%"></div></div></div>').join('')+'<button class="account-link" data-page="exams">К зачётам</button>':'';
-    const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Выдать доступ участнику</h3><p>Создай аккаунт или восстанови доступ без ссылки из письма. Временный пароль действует 3 дня.</p><form id="account-temp-form" class="account-form"><label>Действие<select name="action" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit"><option value="create">Создать аккаунт</option><option value="reset">Восстановить доступ</option></select></label><label>ФИО (для нового аккаунта)<input name="display_name" maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Выдать временный пароль</button></form><div id="account-temp-result" aria-live="polite"></div><p>Проверь, что почта принадлежит участнику. Передай данные лично: почта не проверяется автоматически. При восстановлении старый пароль перестанет работать, прогресс сохранится.</p><details><summary>Приглашение по ссылке</summary><form id="account-invite-form" class="account-form"><label>ФИО<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></details></div>' : '';
+    const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Выдать доступ участнику</h3><p>Создай аккаунт или восстанови доступ без ссылки из письма. Одноразовый четырёхзначный код действует 30 минут. После ввода участник установит свой пароль.</p><form id="account-temp-form" class="account-form"><label>Действие<select name="action" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit"><option value="create">Создать аккаунт</option><option value="reset">Восстановить доступ</option></select></label><label>ФИО (для нового аккаунта)<input name="display_name" maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Выдать код доступа</button></form><div id="account-temp-result" aria-live="polite"></div><p>Проверь, что почта принадлежит участнику. Передай код лично и не публикуй его в общем чате: почта не проверяется автоматически. При восстановлении старый пароль перестанет работать, прогресс сохранится.</p><details><summary>Приглашение по ссылке</summary><form id="account-invite-form" class="account-form"><label>ФИО<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></details></div>' : '';
     const importButton = guestProgress().some(id=>!completed.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
     shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(member?.role==='teacher'?'<section class="content-card account-card"><h3>Учительский кабинет</h3><p>Вам доступен отдельный чат учителей и администрации. Общий чат учеников закрыт.</p><button class="action" data-page="chat">Открыть чат учителей</button></section>':'')+invitationForm+(canInvite()?rosterSection():'')+'<section class="content-card account-card socium-feedback-profile"><h3>Жалобы и предложения</h3><button class="account-outline" data-page="feedback">'+(canInvite()?'Рассмотреть обращения':'Мои обращения')+'</button></section><div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в '+(member?.role==='teacher'?'Вашем':'твоём')+' аккаунте.</p>'+importButton+grouped+examSection+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div></div>');
     if(canInvite())void loadRoster();
@@ -268,7 +274,7 @@
     }
   },true);
   document.addEventListener('submit',async event=>{
-    const form=event.target;if(!client||!['account-login-form','account-reset-form','account-password-form','account-invite-form','account-temp-form','account-activate-form'].includes(form.id))return;
+    const form=event.target;if(!client||!['account-login-form','account-code-form','account-reset-form','account-password-form','account-invite-form','account-temp-form','account-activate-form'].includes(form.id))return;
     event.preventDefault();
     if(pending)return;
     pending=true; errorText='';notice='';
@@ -277,6 +283,19 @@
       if(form.id==='account-login-form') {
         const {error}=await client.auth.signInWithPassword({email:String(data.get('email')).trim(),password:String(data.get('password'))});
         if(error) { errorText='Неверный логин или пароль, либо вход временно недоступен.';renderProfile(); }
+      } else if(form.id==='account-code-form') {
+        if(phase==='member'||phase==='temporary'||phase==='loading')throw new Error('not guest');
+        codeFormOpen=true;codeEmail=String(data.get('email')).trim();
+        const code=String(data.get('code')),password=String(data.get('password'));
+        if(!/^[0-9]{4}$/.test(code)||password.length<12||password.length>128||password!==String(data.get('confirm_password'))){
+          errorText='Введи четырёхзначный код и два одинаковых пароля от 12 символов.';renderProfile();return;
+        }
+        const {data:result,error}=await client.functions.invoke('socium-access-code',{body:{action:'redeem',email:codeEmail,code,password}});
+        if(error||!result?.success){errorText='Не удалось активировать аккаунт. Код может быть неверным, просроченным, уже использованным или заблокированным после трёх ошибок. При необходимости попроси новый код.';renderProfile();return;}
+        const targetEmail=codeEmail;codeEmail='';codeFormOpen=false;
+        notice='Пароль установлен. Аккаунт активирован.';
+        const {error:loginError}=await client.auth.signInWithPassword({email:targetEmail,password});
+        if(loginError){notice='Пароль установлен. Войди через обычную форму со своим новым паролем.';renderProfile();}
       } else if(form.id==='account-temp-form') {
         if(!canInvite()||phase!=='member'||page!=='profile')throw new Error('not authorized');
         const action=String(data.get('action')), target=String(data.get('email')).trim(), name=String(data.get('display_name')).trim();
@@ -284,11 +303,11 @@
         if(!slot)return;
         if(action==='create'&&name.length<2){slot.textContent='Укажи ФИО нового участника.';return;}
         if(action==='reset'&&!window.confirm('Восстановить доступ для '+target+'? Старый пароль перестанет действовать.'))return;
-        slot.textContent='Создаём пароль…';
-        const {data:result,error}=await client.functions.invoke('socium-temporary-access',{body:{action,email:target,display_name:name}});
+        slot.textContent='Создаём код…';
+        const {data:result,error}=await client.functions.invoke('socium-access-code',{body:{action,email:target,display_name:name}});
         if(run!==generation||accountId!==user||!canInvite()||page!=='profile'||document.getElementById('account-temp-result')!==slot)return;
-        if(error||!result?.success||!result.temporary_password){slot.textContent='Не удалось выдать пароль. Проверь почту. Для существующего аккаунта выбери «Восстановить доступ».';return;}
-        const msg='SOCIUM\nСайт: '+siteUrl+'\nЛогин: '+result.email+'\nВременный пароль: '+result.temporary_password+'\nДействует 3 дня. При входе установи свой пароль.';
+        if(error||!result?.success||!/^[0-9]{4}$/.test(result.entry_code||'')){slot.textContent='Не удалось выдать код. Проверь почту. Для существующего аккаунта выбери «Восстановить доступ».';return;}
+        const msg='SOCIUM\nСайт: '+siteUrl+'\nЭлектронная почта: '+result.email+'\nКод доступа: '+result.entry_code+'\nДействует 30 минут. Открой «Мой профиль» → «Войти по коду» и установи свой пароль. Не передавай код другим.';
         slot.innerHTML='<p class="account-notice">Готово! Скопируй данные сейчас — после закрытия они больше не будут видны.</p><textarea id="account-temp-copy" readonly rows="6" style="width:100%;box-sizing:border-box"></textarea><button type="button" class="action" data-account-action="copy-temp">Скопировать данные</button> <button type="button" class="account-outline" data-account-action="hide-temp">Скрыть</button>';
         slot.querySelector('textarea').value=msg;void loadRoster();
       } else if(form.id==='account-activate-form'){
