@@ -41,3 +41,11 @@
 #socium-chat-root button:focus-visible,#socium-chat-root textarea:focus-visible,#socium-chat-messages:focus-visible{outline:2px solid #9d8158;outline-offset:2px}
 @media(max-width:600px){#socium-chat-launcher{right:max(12px,env(safe-area-inset-right));bottom:max(12px,env(safe-area-inset-bottom))}#socium-chat-panel{right:max(8px,env(safe-area-inset-right));bottom:calc(max(12px,env(safe-area-inset-bottom)) + 53px);width:calc(100vw - 16px);max-width:410px;height:min(590px,calc(100dvh - 78px))}#socium-chat-input{font-size:16px}}
 @media(max-height:500px){#socium-chat-panel{height:calc(100dvh - 18px);bottom:9px;min-height:0}#socium-chat-panel .socium-chat-header{padding:8px 13px}.socium-chat-rule{display:none}#socium-chat-input{min-height:44px}}
+
+/* Unread counts and private conversation receipts */
+#socium-chat-root .socium-unread-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:20px;background:#a13839;color:#fff;font:700 11px/1 "DM Sans",sans-serif;white-space:nowrap;flex-shrink:0;vertical-align:middle}
+#socium-chat-root .socium-chat-tabs{display:flex;flex-wrap:wrap}
+#socium-chat-root .socium-chat-tabs button{flex:1 1 98px;min-width:0;line-height:1.35}
+#socium-chat-root .socium-chat-tabs .socium-unread-badge{min-width:17px;height:17px;font-size:10px;padding:0 4px;margin-left:2px}
+#socium-chat-root .socium-dm-receipt{font-size:11px;line-height:1.4;text-align:right;color:#5a6672;margin-top:5px}
+#socium-chat-root .socium-dm-receipt.read{color:#246651}
