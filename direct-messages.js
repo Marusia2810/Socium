@@ -6,7 +6,7 @@
  const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
  let account={client:null,phase:'loading',id:null,role:null,recovery:false},open=false,epoch=0,view=0,timer=null,flight=null,busy=false;
- let people=[],peer=null,screen='list',query='',rows=[],reported=new Set(),draft='',status='',notice='',error=false,signature='';
+ let people=[],peer=null,screen='list',query='',rows=[],reported=new Set(),draft='',status='',notice='',error=false,signature='',unread={},readFlight=null;
  const permitted=()=>account.phase==='member'&&!!account.id&&!!account.client&&!account.recovery;
  const active=()=>open&&permitted();
  const mod=()=>['super_admin','admin','moderator'].includes(account.role);
@@ -23,24 +23,38 @@
   if(count)count.textContent=draft.length+' / 500';
   pane.querySelectorAll('button[data-dm-action="block"],button[data-dm-action="report"]').forEach(b=>b.disabled=busy);
  }
- function reset(){view++;flight=null;busy=false;peer=null;screen='list';query='';rows=[];reported=new Set();draft='';status='';notice='';error=false;signature=''}
+ function reset(){view++;flight=null;readFlight=null;busy=false;peer=null;screen='list';query='';rows=[];reported=new Set();draft='';status='';notice='';error=false;signature=''}
  function setAccount(next){
   const changed=next.client!==account.client||next.id!==account.id||next.phase!==account.phase||next.role!==account.role||!!next.recovery!==!!account.recovery;
   account=next;if(!changed)return;
-  epoch++;stop();people=[];reset();pane.innerHTML='';
+  epoch++;stop();people=[];unread={};reset();pane.innerHTML='';
   if(active()){draw();void refresh();start()}
  }
- function setOpen(next){if(open===!!next)return;open=!!next;stop();view++;flight=null;busy=false;
+ function setOpen(next){if(open===!!next)return;open=!!next;stop();view++;flight=null;readFlight=null;busy=false;
   if(active()){draw();void refresh();start()}else{pane.innerHTML='';draft='';notice='';rows=[];reported=new Set();signature=''}
+ }
+ function setUnread(next){next=next&&typeof next==='object'?next:{};if(JSON.stringify(next)===JSON.stringify(unread))return;unread=next;if(active()&&screen==='list'){const list=pane.querySelector('[data-dm-list]');if(list)list.innerHTML=listMarkup()}}
+ function unreadCount(id){const n=Number(unread[id]);return Number.isSafeInteger(n)&&n>0?n:0}
+ function unreadMarkup(id){const n=unreadCount(id);return n?'<span class="socium-unread-badge" aria-label="'+n+' непрочитанных">'+(n>99?'99+':n)+'</span>':''}
+ async function markDirect(){
+  const log=pane.querySelector('[data-dm-messages]');
+  if(!active()||document.hidden||screen!=='conversation'||!peer||readFlight||!log||log.scrollHeight-log.scrollTop-log.clientHeight>=70)return;
+  const last=[...rows].reverse().find(m=>m.recipient_id===account.id&&!m.read_at);if(!last)return;
+  const run=epoch,turn=view,user=account.id,target=peer.id,t={};readFlight=t;
+  try{const {data,error}=await account.client.rpc('socium_dm_mark_read',{p_peer:target,p_message:last.id});
+   if(!current(run,turn,user)||error||!data)return;
+   for(const m of rows)if(m.recipient_id===user&&!m.read_at&&new Date(m.created_at)<=new Date(last.created_at))m.read_at=data;
+   void window.SOCIUM_CHAT?.refreshNotifications?.();
+  }catch{}finally{if(readFlight===t)readFlight=null}
  }
  const feedback=()=>'<p class="socium-dm-notice'+(error?' error':'')+'" data-dm-notice role="status"'+(notice?'':' hidden')+'>'+esc(notice)+'</p>';
  function listMarkup(){
   const filtered=people.filter(p=>String(p.display_name||'').toLocaleLowerCase('ru').includes(query.toLocaleLowerCase('ru')));
-  return filtered.length?filtered.map(p=>'<button class="socium-dm-person" type="button" data-dm-peer="'+esc(p.id)+'"><span class="socium-dm-avatar" aria-hidden="true">'+esc((p.display_name||'У').trim().slice(0,1).toUpperCase())+'</span><span class="socium-dm-person-text"><strong>'+esc(p.display_name||'Участник')+'</strong><span>'+esc(p.blocked?'Заблокирован':p.last_message_at?'Последнее сообщение · '+stamp(p.last_message_at):'Начать диалог')+'</span></span><span aria-hidden="true">›</span></button>').join(''):'<p class="socium-chat-empty">'+(query?'Участники не найдены.':'Пока нет других участников с подтверждённым аккаунтом.')+'</p>';
+  return filtered.length?filtered.map(p=>'<button class="socium-dm-person" type="button" data-dm-peer="'+esc(p.id)+'"><span class="socium-dm-avatar" aria-hidden="true">'+esc((p.display_name||'У').trim().slice(0,1).toUpperCase())+'</span><span class="socium-dm-person-text"><strong>'+esc(p.display_name||'Участник')+'</strong><span>'+esc(p.blocked?'Заблокирован':p.last_message_at?'Последнее сообщение · '+stamp(p.last_message_at):'Начать диалог')+'</span></span>'+unreadMarkup(p.id)+'<span aria-hidden="true">›</span></button>').join(''):'<p class="socium-chat-empty">'+(query?'Участники не найдены.':'Пока нет других участников с подтверждённым аккаунтом.')+'</p>';
  }
  function messageMarkup(){
   return rows.length?rows.map(m=>{const own=m.sender_id===account.id,flag=reported.has(m.id);
-   return '<article class="socium-chat-message'+(own?' own':'')+'"><div class="socium-chat-message-meta"><strong>'+esc(own?'Вы':peer?.display_name||'Участник')+'</strong><time datetime="'+esc(m.created_at)+'">'+esc(stamp(m.created_at))+'</time></div><p>'+esc(m.body)+'</p>'+(!own?'<div class="socium-chat-message-actions">'+(flag?'<span class="socium-chat-reported">Жалоба отправлена</span>':'<button type="button" data-dm-action="report" data-dm-message="'+esc(m.id)+'">Пожаловаться</button>')+'</div>':'')+'</article>';
+   return '<article class="socium-chat-message'+(own?' own':'')+'"><div class="socium-chat-message-meta"><strong>'+esc(own?'Вы':peer?.display_name||'Участник')+'</strong><time datetime="'+esc(m.created_at)+'">'+esc(stamp(m.created_at))+'</time></div><p>'+esc(m.body)+'</p>'+(own?'<div class="socium-dm-receipt'+(m.read_at?' read':'')+'">'+(m.read_at?'✓✓ Прочитано · '+esc(stamp(m.read_at)):'✓ Нет отметки о прочтении')+'</div>':'')+(!own?'<div class="socium-chat-message-actions">'+(flag?'<span class="socium-chat-reported">Жалоба отправлена</span>':'<button type="button" data-dm-action="report" data-dm-message="'+esc(m.id)+'">Пожаловаться</button>')+'</div>':'')+'</article>';
   }).join(''):'<p class="socium-chat-empty">Сообщений пока нет. Начни учебное обсуждение.</p>';
  }
  function draw(){
@@ -57,9 +71,9 @@
  function updateMessages(){
   const log=pane.querySelector('[data-dm-messages]');if(!log)return;
   const next=JSON.stringify([rows,[...reported].sort()]);
-  if(signature===next)return;
+  if(signature===next){void markDirect();return;}
   const bottom=!signature||log.scrollHeight-log.scrollTop-log.clientHeight<70,top=log.scrollTop;
-  signature=next;log.innerHTML=messageMarkup();log.scrollTop=bottom?log.scrollHeight:top;controls();
+  signature=next;log.innerHTML=messageMarkup();log.scrollTop=bottom?log.scrollHeight:top;controls();void markDirect();
  }
  async function refresh(){
   if(!active()||document.hidden||flight)return;
@@ -72,7 +86,7 @@
     people=data.filter(p=>uuid.test(p.id));const slot=pane.querySelector('[data-dm-list]');if(slot)slot.innerHTML=listMarkup();updateStatus(people.length?'Выбери собеседника':'Нет доступных участников');
    }else if(screen==='conversation'&&peer){
     const target=peer.id;
-    const {data,error}=await client.from('socium_dm_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+user+',recipient_id.eq.'+target+'),and(sender_id.eq.'+target+',recipient_id.eq.'+user+')').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(80);
+    const {data,error}=await client.from('socium_dm_messages').select('id,sender_id,recipient_id,body,created_at,read_at').or('and(sender_id.eq.'+user+',recipient_id.eq.'+target+'),and(sender_id.eq.'+target+',recipient_id.eq.'+user+')').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(80);
     if(!current(run,turn,user))return;
     if(error||!Array.isArray(data))throw Error('messages');
     rows=data.slice().reverse();
@@ -91,7 +105,7 @@
   }catch{if(current(run,turn,user)){updateStatus('Не удалось обновить');updateNotice('Не удалось загрузить данные. Попробуй ещё раз.',true)}}
   finally{if(flight===token)flight=null}
  }
- function changeScreen(next,person=null){if(busy)return;view++;flight=null;screen=next;peer=person;rows=[];reported=new Set();draft='';status='';notice='';error=false;signature='';draw();void refresh()}
+ function changeScreen(next,person=null){if(busy)return;view++;flight=null;readFlight=null;screen=next;peer=person;rows=[];reported=new Set();draft='';status='';notice='';error=false;signature='';draw();void refresh()}
  pane.addEventListener('input',e=>{
   if(e.target.matches('[data-dm-search]')){query=e.target.value;const list=pane.querySelector('[data-dm-list]');if(list)list.innerHTML=listMarkup()}
   else if(e.target.matches('[data-dm-input]')){draft=e.target.value;controls()}
@@ -141,6 +155,7 @@
    finally{if(current(run,turn,user)){busy=false;controls()}}
   }
  });
+ pane.addEventListener('scroll',e=>{if(e.target.matches?.('[data-dm-messages]'))void markDirect()},true);
  document.addEventListener('visibilitychange',()=>{if(active()&&!document.hidden)void refresh()});
- window.SOCIUM_DM={setAccount,setOpen};
+ window.SOCIUM_DM={setAccount,setOpen,setUnread};
 })();
