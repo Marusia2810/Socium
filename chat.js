@@ -7,10 +7,10 @@
   root.innerHTML=`
     <button id="socium-chat-launcher" type="button" aria-controls="socium-chat-panel" aria-expanded="false"><span aria-hidden="true" class="socium-chat-icon"></span> Чат</button>
     <aside id="socium-chat-panel" aria-labelledby="socium-chat-heading" hidden>
-      <header class="socium-chat-header"><div><h2 id="socium-chat-heading">Чат SOCIUM</h2><p>Общий чат участников</p></div><button id="socium-chat-close" type="button" aria-label="Закрыть чат">×</button></header>
+      <header class="socium-chat-header"><div><h2 id="socium-chat-heading">Чат SOCIUM</h2><p id="socium-chat-subtitle">Чат учеников</p></div><button id="socium-chat-close" type="button" aria-label="Закрыть чат">×</button></header>
       <div id="socium-chat-locked"><h3>Чат для участников</h3><p id="socium-chat-lock-text">Войди в профиль, чтобы общаться с другими участниками.</p><button id="socium-chat-login" type="button">Войти в профиль</button></div>
       <div id="socium-chat-content" hidden>
-        <div class="socium-chat-tabs" role="group" aria-label="Вид чата"><button id="socium-chat-group-tab" type="button" aria-pressed="true">Общий чат</button><button id="socium-chat-direct-tab" type="button" aria-pressed="false">Личные сообщения</button></div>
+        <div class="socium-chat-tabs" role="group" aria-label="Вид чата"><button id="socium-chat-group-tab" type="button" aria-pressed="true">Чат учеников</button><button id="socium-chat-teachers-tab" type="button" aria-pressed="false" hidden>Чат учителей</button><button id="socium-chat-direct-tab" type="button" aria-pressed="false">Личные сообщения</button></div>
         <div id="socium-chat-group-pane">
         <div class="socium-chat-tools"><span id="socium-chat-status" role="status">Загрузка…</span><button id="socium-chat-refresh" type="button" aria-label="Обновить сообщения">Обновить</button></div>
         <div id="socium-chat-messages" role="log" aria-label="Последние сообщения" aria-live="polite" tabindex="0"></div>
@@ -29,7 +29,23 @@
   let rows=[],reported=new Set(),signature='',initialized=false;
   const allowed=()=>account.phase==='member'&&!!account.id&&!!account.client&&!account.recovery;
   const moderator=()=>['super_admin','admin','moderator'].includes(account.role);
-  const active=()=>opened&&allowed()&&mode==='group';
+  const teacher=()=>account.role==='teacher';
+  const teacherRoom=()=>teacher()||['super_admin','admin'].includes(account.role);
+  const room=()=>mode==='teachers'?'teachers':'students';
+  const active=()=>opened&&allowed()&&mode!=='direct';
+  function paintMode(){
+    const permitted=allowed();
+    el('group-tab').hidden=permitted&&teacher();
+    el('teachers-tab').hidden=!permitted||!teacherRoom();
+    el('direct-tab').hidden=permitted&&teacher();
+    el('group-pane').hidden=mode==='direct';
+    el('direct-pane').hidden=mode!=='direct';
+    el('group-tab').setAttribute('aria-pressed',String(mode==='group'));
+    el('teachers-tab').setAttribute('aria-pressed',String(mode==='teachers'));
+    el('direct-tab').setAttribute('aria-pressed',String(mode==='direct'));
+    el('subtitle').textContent=mode==='teachers'?'Закрытый чат учителей и администрации':mode==='direct'?'Личные сообщения':'Общий чат учеников';
+    input.placeholder=mode==='teachers'?'Напишите сообщение…':'Напиши сообщение…';
+  }
   const sameAccount=(run,user)=>allowed()&&run===epoch&&user===account.id;
   const valid=(run,user)=>active()&&sameAccount(run,user);
   const dateText=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d)};
@@ -43,7 +59,7 @@
   }
   function showState(){
     const permitted=allowed();
-    el('locked').hidden=permitted;el('content').hidden=!permitted;
+    el('locked').hidden=permitted;el('content').hidden=!permitted;paintMode();
     if(!permitted){
       const loading=account.phase==='loading';
       el('lock-text').textContent=loading?'Проверяем защищённую сессию…':account.recovery?'Сначала установи пароль в профиле.':'Войди в приглашённый аккаунт SOCIUM, чтобы общаться с участниками.';
@@ -58,6 +74,9 @@
     if(!changed)return;
     const previous=account;
     account=next;
+    if(teacher())mode='teachers';else if(mode==='teachers'&&!teacherRoom())mode='group';
+    if(previous.id!==next.id&&!teacher())mode='group';
+    paintMode();
     window.SOCIUM_DM?.setAccount(next);
     stopTimer();
     if(previous.id!==next.id||!allowed()||previous.phase!==next.phase||previous.role!==next.role)clearChat();
@@ -83,7 +102,7 @@
     const run=epoch,user=account.id,client=account.client,token={};
     flight=token;
     try{
-      const {data,error}=await client.from('socium_chat_messages').select('id,author_id,author_name,body,created_at').order('created_at',{ascending:false}).order('id',{ascending:false}).limit(80);
+      const {data,error}=await client.from('socium_chat_messages').select('id,author_id,author_name,body,created_at').eq('room',room()).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(80);
       if(!valid(run,user))return;
       if(error||!Array.isArray(data))throw new Error('load');
       const nextRows=data.slice().reverse();
@@ -118,15 +137,13 @@
     panel.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.focus();
   }
   function switchMode(next){
-    if(mode===next)return;
-    mode=next;stopTimer();refreshAgain=false;
-    el('group-pane').hidden=mode!=='group';el('direct-pane').hidden=mode!=='direct';
-    el('group-tab').setAttribute('aria-pressed',String(mode==='group'));
-    el('direct-tab').setAttribute('aria-pressed',String(mode==='direct'));
+    if(mode===next||!allowed()||(next==='teachers'&&!teacherRoom())||(teacher()&&next!=='teachers'))return;
+    mode=next;stopTimer();clearChat();paintMode();showState();
     window.SOCIUM_DM?.setOpen(opened&&allowed()&&mode==='direct');
     if(opened&&allowed())startTimer();
   }
   el('group-tab').addEventListener('click',()=>switchMode('group'));
+  el('teachers-tab').addEventListener('click',()=>switchMode('teachers'));
   el('direct-tab').addEventListener('click',()=>switchMode('direct'));
   function toggle(){opened?close():open()}
   launcher.addEventListener('click',toggle);
@@ -143,7 +160,7 @@
     const run=epoch,user=account.id,client=account.client;
     busy=true;counter();notice('');
     try{
-      const {error}=await client.from('socium_chat_messages').insert({body});
+      const {error}=await client.from('socium_chat_messages').insert({body,room:room()});
       if(!sameAccount(run,user))return;
       if(error){notice(error.message?.includes('chat_rate_limit')?'Подожди секунду перед следующим сообщением.':'Не удалось отправить сообщение. Попробуй ещё раз.',true);return}
       if(input.value.trim()===body)input.value='';
@@ -165,7 +182,7 @@
     busy=true;counter();button.disabled=true;notice('');
     try{
       if(deleting){
-        const {data,error}=await client.from('socium_chat_messages').delete().eq('id',id).select('id');
+        const {data,error}=await client.from('socium_chat_messages').delete().eq('id',id).eq('room',room()).select('id');
         if(!sameAccount(run,user))return;
         if(error||!data?.length){notice('Сообщение уже удалено или у тебя нет прав.',true);void refresh();return}
         rows=rows.filter(item=>item.id!==id);reported.delete(id);renderRows(true);notice('Сообщение удалено.');
