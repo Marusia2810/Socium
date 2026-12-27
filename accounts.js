@@ -39,7 +39,7 @@
   };
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',teacher:'УЧИТЕЛЬ',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
-  const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); window.SOCIUM_DAILY?.setAccount(state); window.SOCIUM_CALENDAR?.setAccount(state); const quizAccount={phase,id:accountId}; window.SOCIUM_QUIZ_ACCOUNT=quizAccount; window.SOCIUM_TICKET_QUIZ_PROGRESS?.setAccount(quizAccount); };
+  const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); window.SOCIUM_DAILY?.setAccount(state); window.SOCIUM_CALENDAR?.setAccount(state); window.SOCIUM_EXAM_DOCUMENTS?.setAccount(state); const quizAccount={phase,id:accountId}; window.SOCIUM_QUIZ_ACCOUNT=quizAccount; window.SOCIUM_TICKET_QUIZ_PROGRESS?.setAccount(quizAccount); };
   const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',teacher:'Учитель',member:'Ученик'};
   const rosterStatuses = {joined:'Вход зарегистрирован',temporary:'Ожидает активации',expired:'Временный доступ истёк',activated:'Пароль установлен',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
