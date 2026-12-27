@@ -25,3 +25,11 @@
 
 .socium-exams .exam-ticket > summary{cursor:pointer}
 .socium-exams .exam-ticket > summary .exam-number{display:inline-block;margin-right:8px}
+
+/* Study progress for standalone examination tickets. */
+.socium-exams .exam-study-badge{display:inline-block;margin-left:10px;padding:2px 8px;border-radius:4px;background:#e8f1eb;color:#365d51;font:600 12px/1.5 "DM Sans",sans-serif;vertical-align:middle}
+.socium-exams .exam-study-badge[hidden]{display:none}
+.socium-exams .exam-complete{margin-top:12px}
+.socium-exams .exam-complete[aria-pressed="true"]{background:#e8f1eb;color:#365d51;border-color:#a6c1af}
+.socium-exams .exam-progress-label{color:#365d51;font-size:12px;font-weight:600;white-space:nowrap}
+.socium-exams .exam-progress-total{margin:0 0 16px}
