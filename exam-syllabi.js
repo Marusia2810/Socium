@@ -7,6 +7,37 @@ window.SOCIUM_EXAM_QUIZZES=Object.fromEntries(exams.flatMap(e=>e.blocks.flatMap(
 const originalRender=render;
 const ticketIndex=new Map(ticketData.map(t=>[t.id,t]));
 const escape=escapeHTML;
+const allExamTickets=exams.flatMap(e=>e.blocks.flatMap(b=>b.tickets));
+const isReady=t=>Boolean(t.content)||Boolean(t.refs.length);
+const isStudied=(t,ids)=>t.content?ids.has(t.id):t.refs.length>0&&t.refs.every(id=>ids.has(id));
+const studiedCount=(tickets,ids)=>tickets.filter(t=>isStudied(t,ids)).length;
+const examTickets=e=>e.blocks.flatMap(b=>b.tickets);
+const progressText=(tickets,ids)=>studiedCount(tickets,ids)+' / '+tickets.length+' изучено';
+const currentIds=()=>new Set(completed);
+function refreshProgress(){
+ const ids=currentIds();
+ document.querySelectorAll('[data-exam-study-status]').forEach(el=>{
+  const t=allExamTickets.find(t=>t.id===el.dataset.examStudyStatus);
+  if(t)el.hidden=!isStudied(t,ids);
+ });
+ document.querySelectorAll('[data-exam-complete]').forEach(el=>{
+  const done=ids.has(el.dataset.complete);
+  el.textContent=done?'Отметить непройденным':'Отметить изученным';
+  el.setAttribute('aria-pressed',String(done));
+ });
+ document.querySelectorAll('[data-exam-progress]').forEach(el=>{
+  const [examId,block]=el.dataset.examProgress.split(':');
+  const e=exams.find(e=>e.id===examId);
+  if(e)el.textContent=progressText(block===undefined?examTickets(e):e.blocks[Number(block)].tickets,ids);
+ });
+}
+window.SOCIUM_EXAM_PROGRESS={
+ ids:allExamTickets.filter(t=>t.content).map(t=>t.id),
+ groups:ids=>exams.map(e=>({id:e.id,title:e.date,count:studiedCount(examTickets(e),new Set(ids)),total:count(e)})),
+ refresh:refreshProgress
+};
+const progressLabel=(e,i)=>'<span class="exam-progress-label" data-exam-progress="'+escape(e.id)+(i===undefined?'':':'+i)+'">'+progressText(i===undefined?examTickets(e):e.blocks[i].tickets,currentIds())+'</span>';
+const studiedBadge=t=>isReady(t)?'<span class="exam-study-badge" data-exam-study-status="'+escape(t.id)+'"'+(isStudied(t,currentIds())?'':' hidden')+'>✓ Изучено</span>':'';
 const count=e=>e.blocks.reduce((n,b)=>n+b.tickets.length,0);
 const status=t=>t.refs.length?'Готовый билет · совпадает с программой':t.content?'Самостоятельный билет':'Нужно написать самостоятельный билет';
 const refLink=id=>{
@@ -20,16 +51,16 @@ function nav(){
 }
 function overview(){
  nav();
- shell('03 / EXAMINATION','Зачёты','Выбери зачёт по дате. В каждом — вопросы из программы и переходы к готовым материалам.', '<div class="content-grid socium-exams">'+exams.map(e=>'<article class="content-card exam-card"><span class="small-label">'+count(e)+' БИЛЕТОВ · '+e.blocks.length+' БЛОКА</span><h3>'+escape(e.date)+'</h3>'+(e.subtitle?'<p>'+escape(e.subtitle)+'</p>':'')+'<ul class="exam-card-blocks">'+e.blocks.map(b=>'<li>'+escape(b.name)+' <span>'+b.tickets.length+'</span></li>').join('')+'</ul><button type="button" class="action" data-page="exam-'+e.id+'">Открыть зачёт ↗</button></article>').join('')+'</div>');
+ shell('03 / EXAMINATION','Зачёты','Выбери зачёт по дате. В каждом — вопросы из программы и переходы к готовым материалам.', '<div class="content-grid socium-exams">'+exams.map(e=>'<article class="content-card exam-card"><span class="small-label">'+count(e)+' БИЛЕТОВ · '+e.blocks.length+' БЛОКА</span><h3>'+escape(e.date)+'</h3><p>'+progressLabel(e)+'</p>'+(e.subtitle?'<p>'+escape(e.subtitle)+'</p>':'')+'<ul class="exam-card-blocks">'+e.blocks.map(b=>'<li>'+escape(b.name)+' <span>'+b.tickets.length+'</span></li>').join('')+'</ul><button type="button" class="action" data-page="exam-'+e.id+'">Открыть зачёт ↗</button></article>').join('')+'</div>');
 }
 function examTicketMarkup(t){
- const title='<span class="exam-number">Билет '+t.number+'</span>'+escape(t.title);
- if(t.content)return '<details class="ticket exam-ticket" id="ticket-'+escape(t.id)+'"><summary>'+title+'</summary><p class="exam-status ready">Самостоятельный билет</p><div class="ticket-content">'+t.content+'</div></details>';
+ const title='<span class="exam-number">Билет '+t.number+'</span>'+escape(t.title)+studiedBadge(t);
+ if(t.content)return '<details class="ticket exam-ticket" id="ticket-'+escape(t.id)+'"><summary>'+title+'</summary><p class="exam-status ready">Самостоятельный билет</p><div class="ticket-content">'+t.content+'</div><button type="button" class="action exam-complete" data-exam-complete data-complete="'+escape(t.id)+'" aria-pressed="'+currentIds().has(t.id)+'">'+(currentIds().has(t.id)?'Отметить непройденным':'Отметить изученным')+'</button></details>';
  return '<article class="ticket exam-ticket" id="exam-ticket-'+escape(t.id)+'"><h3>'+title+'</h3><p class="exam-status '+(t.refs.length?'ready':'missing')+'">'+status(t)+'</p>'+(t.refs.length?'<div class="exam-references">'+t.refs.map(refLink).join('')+'</div>':'')+'</article>';
 }
 function show(e){
  nav();
- shell('03 / EXAMINATION','Зачёт '+e.date,(e.subtitle||'Обществоведческие дисциплины')+' · '+count(e)+' билетов. Нумерация сохранена по документу. Ссылки есть только у совпадающих билетов.', '<div class="socium-exams"><button type="button" class="text-button exam-back" data-page="exams">← Все зачёты</button><div class="exam-block-menu" aria-label="Блоки зачёта">'+e.blocks.map((b,i)=>'<button type="button" class="account-outline" data-exam-block="'+i+'">'+escape(b.name)+' <span>· '+b.tickets.length+'</span></button>').join('')+'</div>'+e.blocks.map((b,i)=>'<section class="exam-block" id="exam-block-'+i+'"><div class="section-heading"><div><h2>'+escape(b.name)+'</h2><p class="small-label">'+b.tickets.length+' БИЛЕТОВ</p></div></div><div class="ticket-list">'+b.tickets.map(examTicketMarkup).join('')+'</div></section>').join('')+'</div>');
+ shell('03 / EXAMINATION','Зачёт '+e.date,(e.subtitle||'Обществоведческие дисциплины')+' · '+count(e)+' билетов. Нумерация сохранена по документу. Ссылки есть только у совпадающих билетов.', '<div class="socium-exams"><button type="button" class="text-button exam-back" data-page="exams">← Все зачёты</button><p class="exam-progress-total">'+progressLabel(e)+'</p><div class="exam-block-menu" aria-label="Блоки зачёта">'+e.blocks.map((b,i)=>'<button type="button" class="account-outline" data-exam-block="'+i+'">'+escape(b.name)+' <span>· '+b.tickets.length+'</span></button>').join('')+'</div>'+e.blocks.map((b,i)=>'<section class="exam-block" id="exam-block-'+i+'"><div class="section-heading"><div><h2>'+escape(b.name)+'</h2><p class="small-label">'+b.tickets.length+' БИЛЕТОВ · '+progressLabel(e,i)+'</p></div></div><div class="ticket-list">'+b.tickets.map(examTicketMarkup).join('')+'</div></section>').join('')+'</div>');
  document.querySelectorAll('[data-exam-block]').forEach(b=>b.addEventListener('click',()=>document.getElementById('exam-block-'+b.dataset.examBlock)?.scrollIntoView({behavior:'smooth',block:'start'})));
 }
 render=function(page){
