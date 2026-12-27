@@ -37,7 +37,7 @@
     const permitted=allowed();
     el('group-tab').hidden=permitted&&teacher();
     el('teachers-tab').hidden=!permitted||!teacherRoom();
-    el('direct-tab').hidden=permitted&&teacher();
+    el('direct-tab').hidden=false;
     el('group-pane').hidden=mode==='direct';
     el('direct-pane').hidden=mode!=='direct';
     el('group-tab').setAttribute('aria-pressed',String(mode==='group'));
@@ -74,7 +74,7 @@
     if(!changed)return;
     const previous=account;
     account=next;
-    if(teacher())mode='teachers';else if(mode==='teachers'&&!teacherRoom())mode='group';
+    if(teacher()&&(previous.id!==next.id||previous.role!==next.role||mode==='group'))mode='teachers';else if(mode==='teachers'&&!teacherRoom())mode='group';
     if(previous.id!==next.id&&!teacher())mode='group';
     paintMode();
     window.SOCIUM_DM?.setAccount(next);
@@ -137,7 +137,7 @@
     panel.hidden=true;launcher.setAttribute('aria-expanded','false');launcher.focus();
   }
   function switchMode(next){
-    if(mode===next||!allowed()||(next==='teachers'&&!teacherRoom())||(teacher()&&next!=='teachers'))return;
+    if(mode===next||!allowed()||(next==='teachers'&&!teacherRoom())||(teacher()&&next==='group'))return;
     mode=next;stopTimer();clearChat();paintMode();showState();
     window.SOCIUM_DM?.setOpen(opened&&allowed()&&mode==='direct');
     if(opened&&allowed())startTimer();
