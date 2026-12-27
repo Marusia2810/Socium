@@ -5,12 +5,12 @@
   const root=document.createElement('div');
   root.id='socium-chat-root';
   root.innerHTML=`
-    <button id="socium-chat-launcher" type="button" aria-controls="socium-chat-panel" aria-expanded="false"><span aria-hidden="true" class="socium-chat-icon"></span> Чат</button>
+    <button id="socium-chat-launcher" type="button" aria-controls="socium-chat-panel" aria-expanded="false"><span aria-hidden="true" class="socium-chat-icon"></span> Чат <span id="socium-chat-total-badge" class="socium-unread-badge" hidden></span></button>
     <aside id="socium-chat-panel" aria-labelledby="socium-chat-heading" hidden>
       <header class="socium-chat-header"><div><h2 id="socium-chat-heading">Чат SOCIUM</h2><p id="socium-chat-subtitle">Чат учеников</p></div><button id="socium-chat-close" type="button" aria-label="Закрыть чат">×</button></header>
       <div id="socium-chat-locked"><h3>Чат для участников</h3><p id="socium-chat-lock-text">Войди в профиль, чтобы общаться с другими участниками.</p><button id="socium-chat-login" type="button">Войти в профиль</button></div>
       <div id="socium-chat-content" hidden>
-        <div class="socium-chat-tabs" role="group" aria-label="Вид чата"><button id="socium-chat-group-tab" type="button" aria-pressed="true">Чат учеников</button><button id="socium-chat-teachers-tab" type="button" aria-pressed="false" hidden>Чат учителей</button><button id="socium-chat-direct-tab" type="button" aria-pressed="false">Личные сообщения</button></div>
+        <div class="socium-chat-tabs" role="group" aria-label="Вид чата"><button id="socium-chat-group-tab" type="button" aria-pressed="true">Чат учеников <span id="socium-chat-students-badge" class="socium-unread-badge" hidden></span></button><button id="socium-chat-teachers-tab" type="button" aria-pressed="false" hidden>Чат учителей <span id="socium-chat-teachers-badge" class="socium-unread-badge" hidden></span></button><button id="socium-chat-direct-tab" type="button" aria-pressed="false">Личные сообщения <span id="socium-chat-direct-badge" class="socium-unread-badge" hidden></span></button></div>
         <div id="socium-chat-group-pane">
         <div class="socium-chat-tools"><span id="socium-chat-status" role="status">Загрузка…</span><button id="socium-chat-refresh" type="button" aria-label="Обновить сообщения">Обновить</button></div>
         <div id="socium-chat-messages" role="log" aria-label="Последние сообщения" aria-live="polite" tabindex="0"></div>
@@ -27,6 +27,8 @@
   let account={client:null,phase:'loading',id:null,role:null,recovery:false};
   let mode='group',opened=false,epoch=0,timer=null,flight=null,refreshAgain=false,busy=false;
   let rows=[],reported=new Set(),signature='',initialized=false;
+  let notifyTimer=null,notifyFlight=null,notifyEpoch=0,notifyAgain=false,roomMark=null,lastMarked=null;
+  let unread={students:0,teachers:0,direct:{}};
   const allowed=()=>account.phase==='member'&&!!account.id&&!!account.client&&!account.recovery;
   const moderator=()=>['super_admin','admin','moderator'].includes(account.role);
   const teacher=()=>account.role==='teacher';
@@ -52,9 +54,30 @@
   function status(text){el('status').textContent=text}
   function notice(text,error=false){const n=el('notice');n.textContent=text;n.hidden=!text;n.classList.toggle('error',error)}
   function counter(){el('count').textContent=input.value.length+' / 500';el('send').disabled=!allowed()||busy||!input.value.trim()}
+  function count(n){return Number.isSafeInteger(Number(n))&&Number(n)>0?Number(n):0}
+  function badge(id,n){const b=el(id);n=count(n);b.hidden=!n;b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' непрочитанных сообщений')}
+  function paintUnread(){const students=teacher()?0:count(unread.students),teachers=teacherRoom()?count(unread.teachers):0,direct=Object.values(unread.direct||{}).reduce((a,b)=>a+count(b),0);badge('students-badge',students);badge('teachers-badge',teachers);badge('direct-badge',direct);badge('total-badge',students+teachers+direct);launcher.setAttribute('aria-label',students+teachers+direct?'Чат: '+(students+teachers+direct)+' непрочитанных сообщений':'Чат');window.SOCIUM_DM?.setUnread?.(unread.direct||{})}
+  async function refreshNotifications(){
+    if(!allowed()||document.hidden)return;
+    if(notifyFlight){notifyAgain=true;return}
+    const run=notifyEpoch,user=account.id,client=account.client,t={};notifyFlight=t;
+    try{const {data,error}=await client.rpc('socium_chat_notifications');if(notifyEpoch!==run||account.id!==user||!allowed())return;
+      if(!error&&data&&typeof data.direct==='object'&&data.direct!==null){unread={students:count(data.students),teachers:count(data.teachers),direct:data.direct};paintUnread()}
+    }catch{}finally{if(notifyFlight===t){notifyFlight=null;if(notifyAgain){notifyAgain=false;void refreshNotifications()}}}
+  }
+  function stopNotifications(){if(notifyTimer!==null)clearInterval(notifyTimer);notifyTimer=null;notifyEpoch++;notifyFlight=null;notifyAgain=false;unread={students:0,teachers:0,direct:{}};paintUnread()}
+  function startNotifications(){if(allowed()){void refreshNotifications();notifyTimer=setInterval(()=>void refreshNotifications(),6000)}}
+  async function markGroup(){
+    if(!active()||document.hidden||!initialized||!rows.length||messages.scrollHeight-messages.scrollTop-messages.clientHeight>=75||roomMark)return;
+    const latest=rows[rows.length-1],run=epoch,user=account.id,key=room()+':'+latest.id;
+    if(lastMarked===key)return;const t={};roomMark=t;
+    try{const result=await account.client.rpc('socium_chat_mark_read',{p_room:room(),p_message:latest.id});
+      if(valid(run,user)&&!result.error){lastMarked=key;void refreshNotifications()}
+    }catch{}finally{if(roomMark===t)roomMark=null}
+  }
   function stopTimer(){if(timer!==null){clearInterval(timer);timer=null}}
   function clearChat(){
-    epoch++;flight=null;refreshAgain=false;busy=false;rows=[];reported=new Set();signature='';initialized=false;
+    epoch++;flight=null;refreshAgain=false;busy=false;roomMark=null;lastMarked=null;rows=[];reported=new Set();signature='';initialized=false;
     messages.innerHTML='';input.value='';notice('');counter();
   }
   function showState(){
@@ -78,13 +101,13 @@
     if(previous.id!==next.id&&!teacher())mode='group';
     paintMode();
     window.SOCIUM_DM?.setAccount(next);
-    stopTimer();
+    stopNotifications();startNotifications();stopTimer();
     if(previous.id!==next.id||!allowed()||previous.phase!==next.phase||previous.role!==next.role)clearChat();
     if(opened){showState();startTimer();window.SOCIUM_DM?.setOpen(allowed()&&mode==='direct')}
   }
   function renderRows(force=false){
     const next=JSON.stringify([rows,[...reported].sort()]);
-    if(!force&&signature===next&&initialized)return;
+    if(!force&&signature===next&&initialized){void markGroup();return;}
     const bottom=!initialized||messages.scrollHeight-messages.scrollTop-messages.clientHeight<75;
     const oldTop=messages.scrollTop;
     signature=next;initialized=true;
@@ -95,6 +118,7 @@
       return '<article class="socium-chat-message'+(own?' own':'')+(flag&&moderator()?' flagged':'')+'"><div class="socium-chat-message-meta"><strong>'+esc((String(row.author_name||'').trim()||'Участник')+(own?' (вы)':''))+'</strong><time datetime="'+esc(row.created_at)+'">'+esc(dateText(row.created_at))+'</time></div><p>'+esc(row.body)+'</p><div class="socium-chat-message-actions">'+reportButton+deleteButton+'</div></article>';
     }).join(''):'<p class="socium-chat-empty">Пока сообщений нет. Начни обсуждение учебной темы.</p>';
     if(bottom)messages.scrollTop=messages.scrollHeight;else messages.scrollTop=oldTop;
+    void markGroup();
   }
   async function refresh(){
     if(!active()||document.hidden)return;
@@ -152,7 +176,8 @@
   el('refresh').addEventListener('click',()=>void refresh());
   input.addEventListener('input',counter);
   panel.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();close()}});
-  document.addEventListener('visibilitychange',()=>{if(active()&&!document.hidden)void refresh()});
+  messages.addEventListener('scroll',()=>void markGroup());
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){void refreshNotifications();if(active())void refresh()}});
   el('form').addEventListener('submit',async event=>{
     event.preventDefault();
     const body=input.value.trim();
@@ -197,5 +222,5 @@
     finally{if(sameAccount(run,user)){busy=false;counter();if(button.isConnected)button.disabled=false}}
   });
   // This facade only receives the current account state; DB policies enforce access.
-  window.SOCIUM_CHAT={setAccount,toggle};
+  window.SOCIUM_CHAT={setAccount,toggle,refreshNotifications};
 })();
