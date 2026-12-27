@@ -31,13 +31,13 @@
   const progress = () => [...new Set(completed)].filter(id => validIds.has(id));
   const profileTitle = () => {
     const parts=String(member?.display_name||'').trim().split(/\s+/).filter(Boolean);
-    const firstName=parts[1]||parts[0]||'';
+    const firstName=member?.role==='teacher'?(parts.length>=3?parts.slice(1).join(' '):parts.join(' ')):(parts[1]||parts[0]||'');
     return firstName&&firstName!=='Участник' ? firstName+', рады снова Вас видеть!' : 'Рады снова Вас видеть!';
   };
-  const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
+  const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',teacher:'УЧИТЕЛЬ',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
   const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); window.SOCIUM_DAILY?.setAccount(state); };
-  const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',member:'Участник'};
+  const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',teacher:'Учитель',member:'Ученик'};
   const rosterStatuses = {joined:'Вход зарегистрирован',temporary:'Ожидает смены пароля',expired:'Временный пароль истёк',activated:'Пароль установлен',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
   const rosterSection = () => '<section class="content-card account-card account-roster"><div class="account-roster-heading"><div><h3>Участники и приглашения</h3><p>Список аккаунтов и история отправленных тобой приглашений.</p></div><button type="button" class="account-outline" data-account-action="roster-refresh">Обновить список</button></div><div id="account-roster-slot" aria-live="polite"></div></section>';
@@ -52,13 +52,13 @@
     return '<li class="account-roster-row"><div class="account-roster-person"><strong>'+clean(row.display_name||row.email||'Участник')+'</strong>'+
       (row.display_name&&row.email?'<span class="account-roster-email">'+clean(row.email)+'</span>':'')+
       '<span class="account-roster-detail">'+clean(role)+(isInvitation?' · Отправлено '+clean(rosterDate(row.sent_at)):'')+'</span></div>'+
-      '<span class="account-roster-status '+color+'">'+clean(rosterStatuses[status])+'</span></li>';
+      '<span class="account-roster-status '+color+'">'+clean(rosterStatuses[status])+'</span>'+(!isInvitation&&member?.role==='super_admin'&&row.role==='member'&&row.id?'<button type="button" class="account-outline account-teacher-role" data-teacher-id="'+clean(row.id)+'">Назначить учителем</button>':'')+'</li>';
   }
   function rosterMarkup(data) {
-    const people=data.participants, invitations=data.invitations;
-    return '<div class="account-roster-columns"><div><h4>Участники <span>'+people.length+'</span></h4>'+
+    const people=data.participants.filter(row=>row.role!=='teacher'), teachers=data.participants.filter(row=>row.role==='teacher'), invitations=data.invitations;
+    return '<div class="account-roster-columns"><div><h4>Ученики и администрация <span>'+people.length+'</span></h4>'+
       (people.length?'<ul class="account-roster-list">'+people.map(row=>rosterRow(row,false)).join('')+'</ul>':'<p class="account-roster-empty">Пока нет других участников.</p>')+
-      '</div><div><h4>Мои приглашения <span>'+invitations.length+'</span></h4>'+
+      '</div><div><h4>Учителя <span>'+teachers.length+'</span></h4>'+(teachers.length?'<ul class="account-roster-list">'+teachers.map(row=>rosterRow(row,false)).join('')+'</ul>':'<p class="account-roster-empty">Учителей пока нет.</p>')+'</div><div><h4>Мои приглашения <span>'+invitations.length+'</span></h4>'+
       (invitations.length?'<ul class="account-roster-list">'+invitations.map(row=>rosterRow(row,true)).join('')+'</ul>':'<p class="account-roster-empty">Ты ещё не отправляла приглашения.</p>')+
       '</div></div><p class="account-roster-footnote">Статус определяется по данным аккаунта. Отправка приглашения не гарантирует доставку письма.</p>';
   }
@@ -78,6 +78,20 @@
       if(current())slot.innerHTML='<p class="account-error">Не удалось загрузить список. Нажми «Обновить список», чтобы повторить.</p>';
     } finally {if(current())slot.setAttribute('aria-busy','false');}
   }
+  document.addEventListener('click',async event=>{
+    const button=event.target.closest('[data-teacher-id]');
+    if(!button||member?.role!=='super_admin'||phase!=='member'||page!=='profile')return;
+    if(!window.confirm('Назначить этого участника учителем? Общий чат учеников станет недоступен для этого аккаунта.'))return;
+    button.disabled=true;
+    const run=generation,user=accountId;
+    try{
+      const {data,error}=await client.functions.invoke('list-participants',{body:{action:'assign_teacher',user_id:button.dataset.teacherId}});
+      if(run!==generation||accountId!==user)return;
+      if(error||!data?.success)throw Error('role change');
+      await loadRoster();
+    }catch{if(run===generation&&accountId===user)window.alert('Не удалось назначить учителя. Попробуйте ещё раз.')}
+    finally{if(button.isConnected)button.disabled=false}
+  });
   function messages() {
     return '<div class="account-feedback" aria-live="polite">' +
       (errorText ? '<p class="account-error">'+clean(errorText)+'</p>' : '')+
@@ -118,7 +132,7 @@
     }).join('');
     const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Выдать доступ участнику</h3><p>Создай аккаунт или восстанови доступ без ссылки из письма. Временный пароль действует 3 дня.</p><form id="account-temp-form" class="account-form"><label>Действие<select name="action" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit"><option value="create">Создать аккаунт</option><option value="reset">Восстановить доступ</option></select></label><label>ФИО (для нового аккаунта)<input name="display_name" maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Выдать временный пароль</button></form><div id="account-temp-result" aria-live="polite"></div><p>Проверь, что почта принадлежит участнику. Передай данные лично: почта не проверяется автоматически. При восстановлении старый пароль перестанет работать, прогресс сохранится.</p><details><summary>Приглашение по ссылке</summary><form id="account-invite-form" class="account-form"><label>ФИО<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></details></div>' : '';
     const importButton = guestProgress().some(id=>!ids.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
-    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+invitationForm+(canInvite()?rosterSection():'')+'<section class="content-card account-card socium-feedback-profile"><h3>Жалобы и предложения</h3><button class="account-outline" data-page="feedback">'+(canInvite()?'Рассмотреть обращения':'Мои обращения')+'</button></section><div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в твоём аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div></div>');
+    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(member?.role==='teacher'?'<section class="content-card account-card"><h3>Учительский кабинет</h3><p>Вам доступен отдельный чат учителей и администрации. Общий чат учеников закрыт.</p><button class="action" data-page="chat">Открыть чат учителей</button></section>':'')+invitationForm+(canInvite()?rosterSection():'')+'<section class="content-card account-card socium-feedback-profile"><h3>Жалобы и предложения</h3><button class="account-outline" data-page="feedback">'+(canInvite()?'Рассмотреть обращения':'Мои обращения')+'</button></section><div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в '+(member?.role==='teacher'?'Вашем':'твоём')+' аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div></div>');
     if(canInvite())void loadRoster();
   }
   function rerender() {
@@ -176,7 +190,7 @@
       ]);
       if(turn!==generation)return;
       if(profileError||roleError||progressError)throw new Error('network');
-      const role=['super_admin','admin','moderator','member'].find(r=>(roles||[]).some(row=>row.role===r));
+      const role=['super_admin','admin','moderator','teacher','member'].find(r=>(roles||[]).some(row=>row.role===r));
       if(!role) {
         recovery=false;
         phase='guest';completed=guestProgress();
