@@ -40,3 +40,6 @@
 @media(max-width:850px){.account-roster-columns{grid-template-columns:1fr;gap:18px}}
 @media(max-width:420px){.account-roster-row{flex-direction:column;gap:7px}.account-roster-status{max-width:100%}}
 @media(max-width:680px){.account-grid{grid-template-columns:1fr}.account-card{padding:18px}}
+
+/* Roster roles */
+.account-teacher-role{font-size:11px;padding:6px 9px;white-space:normal;flex-shrink:0;max-width:145px}.account-roster-row:has(.account-teacher-role){flex-wrap:wrap}.account-roster-columns{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
