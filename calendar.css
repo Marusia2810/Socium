@@ -40,3 +40,5 @@
 .cal-form input,.cal-form select{min-width:0;width:100%;font:inherit;padding:10px;background:#fffdf8;color:var(--navy);border:1px solid var(--line);border-radius:3px;font-size:16px}
 .cal-full{grid-column:1/-1}
 @media(max-width:680px){.socium-calendar{padding:16px;margin-top:14px;margin-bottom:14px}.cal-layout{grid-template-columns:1fr;gap:18px}.cal-list-panel{border-left:0;border-top:1px solid var(--line);padding-left:0;padding-top:14px}.cal-day{min-height:40px}.cal-form-fields{grid-template-columns:1fr}.cal-legend{gap:9px}.cal-top-actions{gap:10px}}
+
+.cal-dot.olympiad{background:#8370b2}.cal-event.olympiad{border-left-color:#8370b2}.cal-event.olympiad .cal-kind{color:#66578e}
