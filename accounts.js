@@ -4,7 +4,9 @@
   'use strict';
   const cfg = window.SOCIUM_AUTH_CONFIG || {};
   const oldRender = render;
-  const validIds = new Set(ticketData.map(t => t.id));
+  const coreIds = new Set(ticketData.map(t => t.id));
+  const examProgress = window.SOCIUM_EXAM_PROGRESS;
+  const validIds = new Set([...coreIds,...(examProgress?.ids||[])]);
   const usable = /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/i.test(cfg.url || '') &&
     /^sb_publishable_[A-Za-z0-9_-]+$/.test(cfg.publishableKey || '') &&
     typeof window.supabase?.createClient === 'function';
@@ -105,7 +107,7 @@
     window.SOCIUM_DAILY?.leave();
     syncChat();
     if (!client) {
-      shell('06 / PERSONAL SPACE','Мой профиль','Система аккаунтов подготовлена, но ещё не подключена.', '<div class="content-card account-card"><h3>Сервер пока не настроен</h3><p>Твой прежний локальный прогресс сохранён. Личные аккаунты станут доступны после подключения защищённой базы данных.</p><div class="progress-track"><div class="progress-fill" style="width:'+guestProgress().length/213*100+'%"></div></div><p>'+guestProgress().length+' из 213 билетов изучено на этом устройстве</p></div>');
+      shell('06 / PERSONAL SPACE','Мой профиль','Система аккаунтов подготовлена, но ещё не подключена.', '<div class="content-card account-card"><h3>Сервер пока не настроен</h3><p>Твой прежний локальный прогресс сохранён. Личные аккаунты станут доступны после подключения защищённой базы данных.</p><div class="progress-track"><div class="progress-fill" style="width:'+guestProgress().filter(id=>coreIds.has(id)).length/213*100+'%"></div></div><p>'+guestProgress().filter(id=>coreIds.has(id)).length+' из 213 билетов изучено на этом устройстве</p></div>');
       return;
     }
     if (phase === 'loading') {
@@ -125,20 +127,23 @@
       shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Получить новую ссылку / Восстановить пароль</button><div id="account-reset-slot"></div>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор; саморегистрация в SOCIUM не предусмотрена.</p><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
       return;
     }
-    const ids=progress();
+    const ids=progress().filter(id=>coreIds.has(id));
     const grouped=subjects.map((s,i)=>{
       const num=ticketData.filter(t=>t.subject===s.name && ids.includes(t.id)).length;
       return '<div class="account-progress-row"><div><strong>'+clean(s.name)+'</strong><span>'+num+' / '+s.count+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+num/s.count*100+'%"></div></div></div>';
     }).join('');
+    const examGroups=examProgress?.groups(progress())||[];
+    const examSection=examGroups.length?'<h3 style="margin-top:24px">Билеты зачётов</h3>'+examGroups.map(g=>'<div class="account-progress-row"><div><strong>'+clean(g.title)+'</strong><span>'+g.count+' / '+g.total+'</span></div><div class="progress-track"><div class="progress-fill" style="width:'+g.count/g.total*100+'%"></div></div></div>').join('')+'<button class="account-link" data-page="exams">К зачётам</button>':'';
     const invitationForm = canInvite() ? '<div class="content-card account-card"><h3>Выдать доступ участнику</h3><p>Создай аккаунт или восстанови доступ без ссылки из письма. Временный пароль действует 3 дня.</p><form id="account-temp-form" class="account-form"><label>Действие<select name="action" style="width:100%;padding:12px;border:1px solid currentColor;border-radius:4px;background:transparent;color:inherit"><option value="create">Создать аккаунт</option><option value="reset">Восстановить доступ</option></select></label><label>ФИО (для нового аккаунта)<input name="display_name" maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Выдать временный пароль</button></form><div id="account-temp-result" aria-live="polite"></div><p>Проверь, что почта принадлежит участнику. Передай данные лично: почта не проверяется автоматически. При восстановлении старый пароль перестанет работать, прогресс сохранится.</p><details><summary>Приглашение по ссылке</summary><form id="account-invite-form" class="account-form"><label>ФИО<input name="display_name" required maxlength="80" autocomplete="off"></label><label>Электронная почта<input type="email" name="email" required maxlength="254" autocomplete="off"></label><button class="action" type="submit">Отправить приглашение</button></form></details></div>' : '';
-    const importButton = guestProgress().some(id=>!ids.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
-    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(member?.role==='teacher'?'<section class="content-card account-card"><h3>Учительский кабинет</h3><p>Вам доступен отдельный чат учителей и администрации. Общий чат учеников закрыт.</p><button class="action" data-page="chat">Открыть чат учителей</button></section>':'')+invitationForm+(canInvite()?rosterSection():'')+'<section class="content-card account-card socium-feedback-profile"><h3>Жалобы и предложения</h3><button class="account-outline" data-page="feedback">'+(canInvite()?'Рассмотреть обращения':'Мои обращения')+'</button></section><div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в '+(member?.role==='teacher'?'Вашем':'твоём')+' аккаунте.</p>'+importButton+grouped+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div></div>');
+    const importButton = guestProgress().some(id=>!completed.includes(id)) ? '<button class="account-link" data-account-action="import">Перенести отметки с этого устройства</button>' : '';
+    shell('06 / PERSONAL SPACE','Мой профиль','Личный кабинет участника SOCIUM.', '<div class="account-profile-head content-card"><div><span class="small-label">'+roleLabel()+'</span><h2>'+clean(profileTitle())+'</h2><p>'+clean(email)+'</p></div><button class="account-outline" data-account-action="logout">Выйти</button></div>'+messages()+(member?.role==='teacher'?'<section class="content-card account-card"><h3>Учительский кабинет</h3><p>Вам доступен отдельный чат учителей и администрации. Общий чат учеников закрыт.</p><button class="action" data-page="chat">Открыть чат учителей</button></section>':'')+invitationForm+(canInvite()?rosterSection():'')+'<section class="content-card account-card socium-feedback-profile"><h3>Жалобы и предложения</h3><button class="account-outline" data-page="feedback">'+(canInvite()?'Рассмотреть обращения':'Мои обращения')+'</button></section><div class="account-grid"><div class="content-card account-card"><span class="small-label">ПРОГРЕСС</span><h3>'+ids.length+' из '+ticketData.length+' билетов</h3><div class="progress-track"><div class="progress-fill" style="width:'+ids.length/ticketData.length*100+'%"></div></div><p>Отметки хранятся в '+(member?.role==='teacher'?'Вашем':'твоём')+' аккаунте.</p>'+importButton+grouped+examSection+'<button class="action" data-page="subjects">Продолжить обучение</button><button class="account-link" data-account-action="refresh">Обновить прогресс</button></div><div class="content-card account-card"><h3>Безопасность аккаунта</h3><p>Пароль не хранится на сайте и недоступен другим участникам.</p><button class="account-link" data-account-action="show-password">Изменить пароль</button><div id="account-password-slot"></div>'+(canInvite()?'<p class="account-notice">Только администраторы могут добавлять участников. Также аккаунтами можно управлять в защищённой панели <a href="https://supabase.com/dashboard/project/wmwmygzyckkveqvyuwoz/auth/users" target="_blank" rel="noopener noreferrer">Supabase</a>.</p>':'')+'</div></div>');
     if(canInvite())void loadRoster();
   }
   function rerender() {
     syncChat();
     if(page === 'profile') renderProfile();
     else if(page === 'subject') oldRender('subject');
+    else if(page==='exams'||page.startsWith('exam-')) examProgress?.refresh();
     else if(page === 'home') { const count=document.getElementById('completedCount'); if(count)count.textContent=String(progress().length).padStart(2,'0'); }
   }
   render = function(next) {
@@ -234,6 +239,7 @@
       // Retain the current open ticket; don't rerender the long lesson list.
       const button=[...document.querySelectorAll('[data-complete]')].find(x=>x.dataset.complete===id);
       if(button)button.textContent=was?'Отметить изученным':'Отметить непройденным';
+      examProgress?.refresh();
       notice='Прогресс сохранён.';
     } catch {
       if(run!==generation)return;
@@ -243,7 +249,18 @@
   // Existing local marking works for guests; authenticated marks go to the server only.
   document.addEventListener('click',event=>{
     const button=event.target.closest('[data-complete]');
-    if(!button||!client)return;
+    if(!button)return;
+    const isExam=button.hasAttribute('data-exam-complete');
+    if(isExam&&(!client||phase==='guest'||phase==='unconfigured')){
+      event.preventDefault();event.stopImmediatePropagation();
+      const id=button.dataset.complete;
+      if(!validIds.has(id))return;
+      completed=completed.includes(id)?completed.filter(x=>x!==id):[...new Set([...completed,id])];
+      try{localStorage.setItem('socium-completed',JSON.stringify(completed));}catch{window.alert('Не удалось сохранить отметку на устройстве.');}
+      examProgress?.refresh();
+      return;
+    }
+    if(!client)return;
     if(phase==='member'||phase==='loading'||phase==='error'||phase==='temporary') {
       event.preventDefault();event.stopImmediatePropagation();
       if(phase==='member')void changeProgress(button.dataset.complete);
