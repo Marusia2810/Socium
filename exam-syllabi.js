@@ -53,9 +53,14 @@ function overview(){
  nav();
  shell('03 / EXAMINATION','Зачёты','Выбери зачёт по дате. В каждом — вопросы из программы и переходы к готовым материалам.', '<div class="content-grid socium-exams">'+exams.map(e=>'<article class="content-card exam-card"><span class="small-label">'+count(e)+' БИЛЕТОВ · '+e.blocks.length+' БЛОКА</span><h3>'+escape(e.date)+'</h3><p>'+progressLabel(e)+'</p>'+(e.subtitle?'<p>'+escape(e.subtitle)+'</p>':'')+'<ul class="exam-card-blocks">'+e.blocks.map(b=>'<li>'+escape(b.name)+' <span>'+b.tickets.length+'</span></li>').join('')+'</ul><button type="button" class="action" data-page="exam-'+e.id+'">Открыть зачёт ↗</button></article>').join('')+'</div>');
 }
+function oralDefinitionsMarkup(t){
+ // Use the original definition box verbatim; no parallel copy of the glossary data.
+ const box=t.content?.match(/<div class="definition-box history-definitions">[\s\S]*?<\/div>(?=<\/article>\s*$)/)?.[0];
+ return box?'<div class="exam-oral-definitions">'+box+'</div>':'';
+}
 function oralAnswerMarkup(t){
  if(!Array.isArray(t.oralAnswer)||!t.oralAnswer.length)return '';
- return '<details class="exam-oral-answer"><summary><span class="exam-oral-title">Ответ на 3 минуты</span><span class="exam-oral-time">Устный ответ · ≈ 3 мин</span></summary><div class="exam-oral-body"><p class="exam-oral-note">Готовый связный ответ для репетиции. Читай в спокойном темпе с паузами; полная теория остаётся ниже.</p>'+t.oralAnswer.map(p=>'<p>'+escape(p)+'</p>').join('')+'</div></details>';
+ return '<details class="exam-oral-answer"><summary><span class="exam-oral-title">Ответ на 3 минуты</span><span class="exam-oral-time">Устный ответ · ≈ 3 мин</span></summary><div class="exam-oral-body"><p class="exam-oral-note">Готовый связный ответ для репетиции. Читай в спокойном темпе с паузами. Определения после ответа — отдельно для повторения; в три минуты они не входят.</p>'+t.oralAnswer.map(p=>'<p>'+escape(p)+'</p>').join('')+oralDefinitionsMarkup(t)+'</div></details>';
 }
 function examTicketMarkup(t){
  const title='<span class="exam-number">Билет '+t.number+'</span>'+escape(t.title)+studiedBadge(t);
