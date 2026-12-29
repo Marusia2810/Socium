@@ -34,17 +34,19 @@
 .socium-exams .exam-progress-label{color:#365d51;font-size:12px;font-weight:600;white-space:nowrap}
 .socium-exams .exam-progress-total{margin:0 0 16px}
 
-/* A compact, separately expandable oral rehearsal answer. */
-.socium-exams .exam-oral-answer{margin:16px 0 20px;border:1px solid #c5d1d9;border-radius:4px;background:#f2f5f7;overflow:hidden}
-.socium-exams .exam-oral-answer>summary{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px;color:var(--navy,#17283d);list-style:none;font:600 16px/1.5 "DM Sans",sans-serif}
+/* High-contrast oral rehearsal answers. Explicit paragraph styling overrides the legacy ticket rule. */
+.socium-exams .exam-oral-answer{margin:18px 0 24px;border:2px solid #24445e;border-radius:6px;background:#fff;overflow:hidden}
+.socium-exams .exam-oral-answer>summary{cursor:pointer;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding:17px 20px;background:#203d56;color:#fff;list-style:none;font:700 21px/1.4 Arial,sans-serif}
+.socium-exams .exam-oral-answer>summary:hover{background:#17283d}
+.socium-exams .exam-oral-answer>summary:focus-visible{outline:3px solid #e8c77d;outline-offset:-4px}
 .socium-exams .exam-oral-answer>summary::-webkit-details-marker{display:none}
-.socium-exams .exam-oral-answer>summary::before{content:"＋";flex:0 0 auto;font-size:18px;line-height:1}
+.socium-exams .exam-oral-answer>summary::before{content:"＋";flex:0 0 auto;font-size:23px;line-height:1}
 .socium-exams .exam-oral-answer[open]>summary::before{content:"−"}
 .socium-exams .exam-oral-title{flex:1}
-.socium-exams .exam-oral-time{font-size:12px;font-weight:500;color:#526b7a}
-.socium-exams .exam-oral-answer[open]>summary{border-bottom:1px solid #c5d1d9}
-.socium-exams .exam-oral-body{padding:16px 20px 20px;color:var(--ink,#292824);font-size:15px;line-height:1.75}
-.socium-exams .exam-oral-body p{margin:0 0 13px}
+.socium-exams .exam-oral-time{font-size:15px;font-weight:600;color:#fff}
+.socium-exams .exam-oral-answer[open]>summary{border-bottom:0}
+.socium-exams .exam-oral-body{padding:24px 28px;background:#fff;color:#15212c;font-family:Arial,Helvetica,sans-serif}
+.socium-exams .exam-oral-body p{margin:0 0 20px;color:#15212c;font-family:Arial,Helvetica,sans-serif;font-size:clamp(19px,2.1vw,22px);font-weight:400;line-height:1.75;overflow-wrap:break-word}
 .socium-exams .exam-oral-body p:last-child{margin-bottom:0}
-.socium-exams .exam-oral-body .exam-oral-note{font-size:12px;color:#526b7a;line-height:1.5;border-bottom:1px solid #d5dfe6;padding-bottom:12px}
-@media(max-width:640px){.socium-exams .exam-oral-answer>summary{padding:12px}.socium-exams .exam-oral-body{padding:14px}.socium-exams .exam-oral-time{font-size:11px}}
+.socium-exams .exam-oral-body .exam-oral-note{font-size:16px;font-weight:600;color:#243f58;line-height:1.55;border-bottom:1px solid #c5d1d9;padding:0 0 16px}
+@media(max-width:640px){.socium-exams .exam-oral-answer>summary{padding:14px;font-size:19px}.socium-exams .exam-oral-body{padding:18px 16px}.socium-exams .exam-oral-body p{font-size:19px;line-height:1.7}.socium-exams .exam-oral-time{font-size:13px}.socium-exams .exam-oral-body .exam-oral-note{font-size:15px}}
