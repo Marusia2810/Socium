@@ -23,6 +23,18 @@
   }) : null;
   let page = (inviteArrival || linkError) ? 'profile' : 'home';
   let phase = client ? 'loading' : 'unconfigured';
+  const homeMarkup = app.innerHTML;
+  let homeOnScreen = true;
+  const hasAccess = () => phase === 'member' && !recovery;
+  function updateAccessView() {
+    const allowed = hasAccess();
+    document.documentElement.dataset.sociumAccess = allowed ? 'member' : 'locked';
+    if (!allowed) {
+      document.getElementById('nav')?.classList.remove('open');
+      const qr = document.getElementById('socium-qr-dialog');
+      if (qr?.open) qr.close();
+    }
+  }
   let member = null, accountId = null, email = '', errorText = linkError ? expiredLinkMessage : '', notice = '', recovery = inviteArrival && !linkError;
   let generation = 0, pending = false, temporaryAccess = null;
   let codeFormOpen=false, codeEmail='';
@@ -104,6 +116,8 @@
     return '<form id="account-password-form" class="account-form"><label>Новый пароль (не менее 12 символов)<input name="password" type="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button class="action" type="submit">Сохранить пароль</button></form>';
   }
   function renderProfile() {
+    homeOnScreen = false;
+    updateAccessView();
     window.SOCIUM_FEEDBACK?.leave();
     window.SOCIUM_DAILY?.leave();
     syncChat();
@@ -130,7 +144,7 @@
     }
     if (phase !== 'member') {
       const conn = phase === 'error' ? '<button class="action" data-account-action="retry">Повторить подключение</button>' : '';
-      shell('06 / PERSONAL SPACE','Мой профиль','Вход для приглашённых участников SOCIUM.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Получить новую ссылку / Восстановить пароль</button><div id="account-reset-slot"></div><details class="account-code-form"'+(codeFormOpen?' open':'')+'><summary>Войти по коду</summary><p>Введи четырёхзначный код от администратора и придумай свой пароль. Код действует 30 минут.</p><form id="account-code-form" class="account-form"><label>Электронная почта<input type="email" name="email" autocomplete="username" required maxlength="254" value="'+clean(codeEmail)+'"></label><label>Код доступа<input name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" placeholder="0000" required></label><label>Новый пароль (от 12 символов)<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><label>Повтори пароль<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button type="submit" class="action">Активировать и войти</button></form></details>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор.</p><div class="account-registration-contact" style="border-top:1px solid var(--line,#d9d3c8);padding-top:14px;margin-top:16px"><h3>Хочешь зарегистрироваться?</h3><p>Для получения доступа напиши администратору в Telegram: <strong>@marusia280</strong>.</p><p>Не отправляй пароли или коды доступа в сообщениях.</p></div><p>Локальный прогресс до входа остаётся на этом устройстве.</p><button class="action" data-page="subjects">К дисциплинам</button></aside></div>');
+      shell('06 / PERSONAL SPACE','Вход в SOCIUM','Учебные материалы доступны только зарегистрированным и приглашённым участникам.', '<div class="account-grid"><div class="content-card account-card"><h3>Войти в аккаунт</h3>'+messages()+'<form id="account-login-form" class="account-form"><label>Логин (электронная почта)<input name="email" type="email" autocomplete="username" required maxlength="254"></label><label>Пароль<input name="password" type="password" autocomplete="current-password" required maxlength="128"></label><button class="action" type="submit">Войти</button></form><button class="account-link" data-account-action="show-reset">Получить новую ссылку / Восстановить пароль</button><div id="account-reset-slot"></div><details class="account-code-form"'+(codeFormOpen?' open':'')+'><summary>Войти по коду</summary><p>Введи четырёхзначный код от администратора и придумай свой пароль. Код действует 30 минут.</p><form id="account-code-form" class="account-form"><label>Электронная почта<input type="email" name="email" autocomplete="username" required maxlength="254" value="'+clean(codeEmail)+'"></label><label>Код доступа<input name="code" type="text" inputmode="numeric" pattern="[0-9]{4}" minlength="4" maxlength="4" autocomplete="one-time-code" placeholder="0000" required></label><label>Новый пароль (от 12 символов)<input type="password" name="password" autocomplete="new-password" minlength="12" maxlength="128" required></label><label>Повтори пароль<input type="password" name="confirm_password" autocomplete="new-password" minlength="12" maxlength="128" required></label><button type="submit" class="action">Активировать и войти</button></form></details>'+conn+'</div><aside class="content-card account-card"><h3>Учёба в твоём ритме</h3><p>Отмеченные билеты сохраняются в личном профиле и доступны после входа на другом устройстве. Доступ к профилю выдаёт администратор.</p><div class="account-registration-contact" style="border-top:1px solid var(--line,#d9d3c8);padding-top:14px;margin-top:16px"><h3>Хочешь зарегистрироваться?</h3><p>Для получения доступа напиши администратору в Telegram: <strong>@marusia280</strong>.</p><p>Не отправляй пароли или коды доступа в сообщениях.</p></div><p>После входа откроются все учебные разделы сайта.</p></aside></div>');
       return;
     }
     const ids=progress().filter(id=>coreIds.has(id));
@@ -146,6 +160,16 @@
     if(canInvite())void loadRoster();
   }
   function rerender() {
+    if (!hasAccess()) { renderProfile(); return; }
+    const wasLocked = document.documentElement.dataset.sociumAccess !== 'member';
+    if (page === 'home' && !homeOnScreen) {
+      app.innerHTML = homeMarkup;
+      homeOnScreen = true;
+      bind();
+      document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='home'));
+    }
+    updateAccessView();
+    if (wasLocked && page !== 'home' && page !== 'profile') { syncChat(); render(page); return; }
     syncChat();
     if(page === 'profile') renderProfile();
     else if(page === 'subject') oldRender('subject');
@@ -153,7 +177,8 @@
     else if(page === 'home') { const count=document.getElementById('completedCount'); if(count)count.textContent=String(progress().length).padStart(2,'0'); }
   }
   render = function(next) {
-    if(phase==='temporary')next='profile';
+    if (!hasAccess()) { renderProfile(); return; }
+    updateAccessView();
     if(next==='chat'&&window.SOCIUM_CHAT){
       document.getElementById('nav')?.classList.remove('open');
       window.SOCIUM_CHAT.toggle();
@@ -162,6 +187,7 @@
     if(next!=='feedback')window.SOCIUM_FEEDBACK?.leave();
     if(next!=='daily')window.SOCIUM_DAILY?.leave();
     page = next;
+    if(next!=='home')homeOnScreen=false;
     if(next==='daily'&&window.SOCIUM_DAILY)return window.SOCIUM_DAILY.render();
     if(next==='feedback'&&window.SOCIUM_FEEDBACK){
       document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='feedback'));
@@ -181,6 +207,7 @@
     if(!session?.user) {
       if (inviteArrival) { errorText=expiredLinkMessage; inviteArrival=false; linkType=''; }
       phase=client?'guest':'unconfigured'; member=null;accountId=null;email='';recovery=false;
+      if(!linkError)page='home';
       completed=guestProgress(); rerender(); return;
     }
     const id=session.user.id;
@@ -221,14 +248,14 @@
       rerender();
     }
   }
-  syncChat();
+  rerender();
   if(client) {
-    if(recovery || linkError)render('profile');
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='USER_UPDATED')return;
       if(event==='TOKEN_REFRESHED' && !session?.user?.app_metadata?.socium_temp_access && phase==='member')return;
       if(event==='PASSWORD_RECOVERY'||(event==='SIGNED_IN'&&['invite','recovery'].includes(linkType))) { recovery=true;page='profile';linkType=''; }
       if(event==='SIGNED_IN' && phase==='member' && session?.user?.id===accountId)return;
+      if(!session?.user) { void loadAccount(null); return; }
       setTimeout(()=>loadAccount(session),0);
     });
   }
@@ -335,7 +362,7 @@
         if(password.length<12)throw new Error('password');
         const {error}=await client.auth.updateUser({password});
         if(error)throw new Error('password');
-        recovery=false;inviteArrival=false;linkType='';notice='Пароль сохранён.';renderProfile();
+        recovery=false;inviteArrival=false;linkType='';notice='Пароль сохранён.';page='profile';rerender();
       }
     } catch {errorText='Не удалось выполнить действие. Проверь данные и подключение.';renderProfile();}
     finally {pending=false;if(submit?.isConnected)submit.disabled=false;form.querySelectorAll('input[type=password]').forEach(x=>x.value='');}
@@ -359,6 +386,7 @@
     if(action==='logout') {
       pending=true;const {error}=await client.auth.signOut({scope:'local'});pending=false;
       if(error){errorText='Не удалось завершить сеанс. Попробуй ещё раз.';renderProfile();}
+      else await loadAccount(null);
     }
     if(action==='refresh'||action==='retry') {
       const {data,error}=await client.auth.getSession();
