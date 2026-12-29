@@ -1,0 +1,46 @@
+/* SOCIUM Да/нет – scoped editorial styles. */
+.socium-yn-entry{display:flex;justify-content:space-between;align-items:center;gap:18px;margin:0 0 15px;border-left:3px solid #ad9472}
+.socium-yn-entry h3{margin:0 0 7px;font-size:26px}
+.socium-yn-entry p{margin:0;font-size:14px;line-height:1.55}
+.socium-yn-entry .action{margin:0;white-space:nowrap;font-size:13px;padding:13px 18px}
+#socium-yn{color:var(--navy,#17283d)}
+#socium-yn .yn-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px;flex-wrap:wrap}
+#socium-yn .yn-top>span{font-size:13px;color:#59636c}
+#socium-yn .yn-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.15fr) minmax(0,.8fr) minmax(0,1fr);align-items:end;gap:14px;padding:19px;margin-bottom:23px}
+#socium-yn .yn-controls label{font-size:13px;font-weight:600;display:grid;gap:7px;min-width:0}
+#socium-yn .yn-controls select{width:100%;min-width:0;border:1px solid var(--line,#ddd6ca);border-radius:3px;background:#fbfaf7;color:var(--navy,#17283d);font:500 14px "DM Sans",sans-serif;padding:10px 8px;min-height:44px}
+#socium-yn .yn-control-actions p{margin:0 0 5px;color:#606972;font-size:12px}
+#socium-yn .yn-control-actions button{margin:0;font-size:13px;min-height:44px;width:100%}
+#socium-yn button:disabled{cursor:default}
+#socium-yn .yn-control-actions button:disabled{opacity:.5}
+#socium-yn .yn-progress-wrap{margin-bottom:20px}
+#socium-yn #yn-session-label{font-size:13px;color:#667078;margin:0 0 8px}
+#socium-yn .yn-progress-meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:14px;font-weight:600;margin-bottom:10px}
+#socium-yn .yn-progress-wrap .progress-track{height:8px}
+#socium-yn .progress-fill{transition:width .2s ease}
+#socium-yn .socium-yn-card{background:white;border:1px solid var(--line,#ddd6ca);padding:clamp(20px,4vw,36px);min-width:0}
+#socium-yn .yn-category{color:#78674f;font-weight:700;font-size:12px;line-height:1.5;margin:0 0 16px}
+#socium-yn .yn-statement{font:500 clamp(20px,2.7vw,29px)/1.5 "Playfair Display",Georgia,serif;color:var(--navy,#17283d);margin:0 0 25px;overflow-wrap:anywhere}
+#socium-yn .yn-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#socium-yn .yn-choice{font:600 19px/1.3 "DM Sans",sans-serif;border:1px solid var(--navy,#17283d);background:#f7f4ed;color:var(--navy,#17283d);padding:14px 10px;min-height:54px;border-radius:4px}
+#socium-yn .yn-choice:not(:disabled):hover{background:var(--navy,#17283d);color:white}
+#socium-yn .yn-choice.yn-correct{background:#e5f1e8;border-color:#487253;color:#23482c}
+#socium-yn .yn-choice.yn-wrong{background:#f8e6e5;border-color:#994b4b;color:#7a2f2f}
+#socium-yn .yn-choice:disabled:not(.yn-correct):not(.yn-wrong){opacity:.6}
+#socium-yn .yn-explanation{margin:24px 0 0;padding:20px;border-radius:4px;border:1px solid #b8cabb;border-left:4px solid #52735a;background:#f0f5f0;color:#25382b}
+#socium-yn .yn-explanation.yn-error{background:#f9f2ee;color:#4f3730;border-color:#d8b8ac;border-left-color:#995948}
+#socium-yn .yn-explanation h3{margin:0 0 10px;font:700 18px/1.4 "DM Sans",sans-serif;color:inherit}
+#socium-yn .yn-explanation p{font-size:16px;line-height:1.7;margin:0;overflow-wrap:anywhere}
+#socium-yn .yn-topic{font-size:13px;line-height:1.5;margin-top:12px;opacity:.85}
+#socium-yn .yn-next{display:flex;justify-content:flex-end;margin-top:17px}
+#socium-yn .yn-next .action,#socium-yn .yn-result-actions .action{font-size:14px;margin:0;padding:13px 19px;min-height:44px}
+#socium-yn .yn-hint{margin:14px 0 0;color:#646b72;font-size:14px;line-height:1.55}
+#socium-yn .yn-source{font-size:12px;color:#676e73;line-height:1.65;margin:15px 0 0}
+#socium-yn .yn-source a{color:var(--navy,#17283d);text-underline-offset:2px}
+#socium-yn .yn-result{text-align:center}
+#socium-yn .yn-result h2{font:500 29px/1.3 "Playfair Display",Georgia,serif;margin:0 0 20px}
+#socium-yn .yn-big-score{font:600 45px/1.2 "DM Sans",sans-serif}
+#socium-yn .yn-result p{font-size:16px;margin:10px 0 0}
+#socium-yn .yn-result-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:24px 0 0}
+@media(max-width:850px){#socium-yn .yn-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
+@media(max-width:540px){.socium-yn-entry{align-items:flex-start;flex-direction:column}.socium-yn-entry .action{width:100%}#socium-yn .yn-controls{grid-template-columns:1fr;padding:15px}#socium-yn .yn-statement{font-size:21px}#socium-yn .yn-explanation{padding:16px}#socium-yn .socium-yn-card{padding:20px 16px}#socium-yn .yn-next .action{width:100%}}
