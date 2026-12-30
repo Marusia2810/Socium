@@ -204,10 +204,24 @@ function prepareClock(){
 function drawClockButton(){$('clockSoundToggle').textContent=clockEnabled?'Звук таймера: вкл.':'Звук таймера: выкл.';$('clockSoundToggle').setAttribute('aria-pressed',String(clockEnabled))}
 $('clockSoundToggle').onclick=()=>{clockEnabled=!clockEnabled;try{localStorage.setItem('family-clock-sound-2027',clockEnabled?'on':'off')}catch(e){};drawClockButton();if(clockEnabled&&interval)prepareClock()};
 drawClockButton();
-function stop(){if(interval){clearInterval(interval);interval=null}}
+// Smoothly lower only the playlist volume during a running timer.
+let musicBaseVolume=.22,musicDuckFactor=1,musicDuckFade=null,musicDuckDelay=null;
+function applyMusicVolume(){try{$('backgroundMusic').volume=Math.max(0,Math.min(1,musicBaseVolume*musicDuckFactor))}catch(e){}}
+function setMusicBaseVolume(value){musicBaseVolume=Math.max(0,Math.min(1,Number(value)||0));applyMusicVolume()}
+function setTimerMusicDucked(active,delay){
+ if(musicDuckFade!==null){clearInterval(musicDuckFade);musicDuckFade=null}
+ if(musicDuckDelay!==null){clearTimeout(musicDuckDelay);musicDuckDelay=null}
+ function fade(){
+  const from=musicDuckFactor,to=active ? .60 : 1,span=active?320:550,start=Date.now();
+  if(Math.abs(from-to)<.001){musicDuckFactor=to;applyMusicVolume();return}
+  musicDuckFade=setInterval(function(){const p=Math.min(1,(Date.now()-start)/span);musicDuckFactor=from+(to-from)*p;applyMusicVolume();if(p>=1){clearInterval(musicDuckFade);musicDuckFade=null}},25)
+ }
+ if(delay>0){musicDuckDelay=setTimeout(function(){musicDuckDelay=null;fade()},delay)}else fade()
+}
+function stop(keepDucked){if(interval){clearInterval(interval);interval=null}if(!keepDucked)setTimerMusicDucked(false)}
 function drawTimer(){ $('timer').textContent='00:'.concat(String(remaining).padStart(2,'0')); if(remaining>=60)$('timer').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');$('timer').classList.toggle('urgent',remaining<=10)}
 function openQ(i,j){if(C[i].points&&!specialReady())return;$('qSongList').hidden=true;$('qSongPicker').setAttribute('aria-expanded','false');selected={i,j,id:i+'-'+j,points:C[i].points||(j+1)*100};revealed=false;stop();remaining=state.duration;drawTimer();$('qcat').textContent=C[i].title;$('qvalue').textContent=selected.points+' баллов';const activeTurn=answerTurn();$('turnQuestion').hidden=activeTurn===null;$('turnQuestion').textContent=activeTurn===null?'':'Отвечает: '+state.names[activeTurn];$('questionText').textContent=C[i].q[j][0];$('answerTitle').textContent=C[i].q[j][1];$('explain').textContent=C[i].q[j][2];let src=C[i].q[j][3];show('source',!!src);$('source').href=src||'#';show('answer',false);show('award',false);$('reveal').disabled=false;$('timerToggle').disabled=false;$('timerToggle').textContent='▶ Таймер';show('questionModal');$('timerToggle').focus()}
-$('timerToggle').onclick=()=>{if(interval){stop();$('timerToggle').textContent='▶ Продолжить'}else if(remaining>0){$('timerToggle').textContent='Ⅱ Пауза';interval=setInterval(()=>{remaining--;drawTimer();if(remaining<=0){stop();clockBell();$('timerToggle').textContent='Время вышло';$('timerToggle').disabled=true}else clockSound()},1000);prepareClock()}};
+$('timerToggle').onclick=()=>{if(interval){stop();$('timerToggle').textContent='▶ Продолжить'}else if(remaining>0){$('timerToggle').textContent='Ⅱ Пауза';interval=setInterval(()=>{remaining--;drawTimer();if(remaining<=0){stop(true);clockBell();setTimerMusicDucked(false,clockEnabled&&clockBellBuffer?1400:0);$('timerToggle').textContent='Время вышло';$('timerToggle').disabled=true}else clockSound()},1000);setTimerMusicDucked(true);prepareClock()}};
 function reveal(){if(!selected||revealed)return;revealed=true;stop();$('timerToggle').disabled=true;$('reveal').disabled=true;show('answer');let a=$('award');a.replaceChildren();let msg=document.createElement('p');msg.textContent='Кому начислить '+selected.points+' баллов?';a.append(msg);state.names.forEach((name,i)=>{if(name)a.append(button(name,()=>mark(i),'primary'))});a.append(button('Никому',()=>mark(-1)));show('award');}
 $('reveal').onclick=reveal;function closeQ(){stop();show('questionModal',false);selected=null;revealed=false}
 function mark(i){if(!selected||state.used.includes(selected.id))return;if(i>=0)state.scores[i]+=selected.points;state.used.push(selected.id);save();closeQ();render();if(state.used.length===questionCount())finish()}
@@ -348,7 +362,7 @@ let horoSeen=false,wheelSeen=false;try{horoSeen=sessionStorage.getItem('family-h
 
 (function(){
   var bg=document.getElementById('backgroundMusic'), toggles=[document.getElementById('musicToggle'),document.getElementById('musicQuestion')];
-  bg.volume=0.22;
+  setMusicBaseVolume(0.22);
   function showState(){var playing=!bg.paused&&!bg.ended;toggles.forEach(function(b){b.textContent=playing?'♫ Музыка: вкл.':'♫ Музыка: выкл.';b.setAttribute('aria-pressed',String(playing))})}
   function toggle(){if(!bg.paused){bg.pause();return;}try{var p=bg.play();if(p&&typeof p.catch==='function')p.catch(function(){showState();alert('Музыка не запустилась. Попробуйте ещё раз или проверьте настройки звука браузера.')});}catch(e){showState()}}
   toggles.forEach(function(b){b.addEventListener('click',toggle)});
@@ -446,7 +460,7 @@ function familyDecrypt(key,bytes){
   playBtn.onclick=function(){if(!bg.paused){bg.pause();return;}if(current>=0&&files[current]){playAudio();return;}if(accessKey||Object.keys(files).length){step(1)}else{status.textContent='Сначала подключите файлы песен.'}};
   document.getElementById('playPrev').onclick=function(){step(-1)};document.getElementById('playNext').onclick=function(){step(1)};
   document.getElementById('playlistBackground').onclick=function(){playRequest++;requestedTrack=-1;qMusicError='';current=-1;bg.loop=true;bg.src='background.mp3';status.textContent='Сейчас: оригинальная фоновая мелодия';playAudio();draw()};
-  document.getElementById('playlistVolume').oninput=function(){bg.volume=Number(this.value)/100};
+  document.getElementById('playlistVolume').oninput=function(){setMusicBaseVolume(Number(this.value)/100)};
   
   var kModal=$('karaokeModal'),kTrack=$('karaokeTrack'),kEdit=$('karaokeEditor'),kText=$('karaokeText'),kOrigin=false,kSelected=0,kLine=0,kTexts={},kReady=false,kPrefs={};
   try{kPrefs=JSON.parse(localStorage.getItem('family-karaoke-sync-v1')||'{}')||{}}catch(e){}
