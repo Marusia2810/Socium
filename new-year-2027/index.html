@@ -212,7 +212,7 @@ function setTimerMusicDucked(active,delay){
  if(musicDuckFade!==null){clearInterval(musicDuckFade);musicDuckFade=null}
  if(musicDuckDelay!==null){clearTimeout(musicDuckDelay);musicDuckDelay=null}
  function fade(){
-  const from=musicDuckFactor,to=active ? .60 : 1,span=active?320:550,start=Date.now();
+  const from=musicDuckFactor,to=active ? .20 : 1,span=active?320:550,start=Date.now();
   if(Math.abs(from-to)<.001){musicDuckFactor=to;applyMusicVolume();return}
   musicDuckFade=setInterval(function(){const p=Math.min(1,(Date.now()-start)/span);musicDuckFactor=from+(to-from)*p;applyMusicVolume();if(p>=1){clearInterval(musicDuckFade);musicDuckFade=null}},25)
  }
