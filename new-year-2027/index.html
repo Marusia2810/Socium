@@ -541,9 +541,18 @@ function familyDecrypt(key,bytes){
       try{x.send(JSON.stringify({proof:cloudHex(familyKey('photo:'+code)),scope:table==='family_photos'?'main':'winner'}))}catch(e){reject(Error('connection'))}
     });
   }
+
+  function sameOriginPhotoRows(table,count){
+    return new Promise(function(resolve,reject){
+      var x=new XMLHttpRequest(),file=table==='family_photos'?'family-photos-tv-main.json':'family-photos-tv-winner.json';
+      try{x.open('GET',file+'?v=1',true);x.timeout=20000}catch(e){reject(Error('connection'));return}
+      x.onload=function(){if(x.status<200||x.status>=300){reject(Error('connection'));return}try{var data=JSON.parse(x.responseText);if(!Array.isArray(data)||data.length!==count||data.some(function(p){return typeof p!=='string'||p.length<40}))throw Error('invalid');resolve(data.map(function(payload,id){return {id:id,payload:payload}}))}catch(e){reject(Error('connection'))}};
+      x.onerror=x.ontimeout=function(){reject(Error('connection'))};try{x.send()}catch(e){reject(Error('connection'))}
+    });
+  }
   function protectedPhotoRows(table,code,count){
-    // Try the preflight-free transport first, preserving the original private API as a fallback.
-    return tvPhotoRows(table,code,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','tv');return rows},function(){return directPhotoRows(table,code,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','direct');return rows})})
+    // Use the same origin as the game and playlist first. Assets are AES-GCM ciphertext; the saved family key decrypts them on the TV.
+    return sameOriginPhotoRows(table,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','same-origin');return rows},function(){return tvPhotoRows(table,code,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','tv');return rows},function(){return directPhotoRows(table,code,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','direct');return rows})})})
   }
   function photoDataUrl(payload,key){
     var enc;try{enc=cloudDecode(payload)}catch(e){return Promise.reject(Error('code'))}
