@@ -38,6 +38,32 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 .snowFlake{position:absolute;top:-30px;left:var(--left);width:var(--size);height:var(--size);font-size:var(--size);line-height:1;text-align:center;color:#eaf6ff;opacity:var(--opacity);animation:snowFall var(--duration) linear var(--delay) infinite;will-change:transform;text-shadow:0 0 5px #effaff55}
 @keyframes snowFall{0%{transform:translate3d(0,-35px,0) rotate(0deg)}50%{transform:translate3d(var(--drift),50vh,0) rotate(100deg)}100%{transform:translate3d(0,calc(100vh + 65px),0) rotate(210deg)}}
 @media(prefers-reduced-motion:reduce){.snowLayer{display:none}}
+
+/* Family finale */
+#finishModal{background:radial-gradient(ellipse at 50% 25%,#3b5140 0%,#142b30 52%,#09171d 100%)}
+.finaleCard{position:relative;width:min(1400px,100%);max-height:94vh;overflow:auto;text-align:center;border-color:#c49c59;padding:clamp(18px,2.4vw,42px);isolation:isolate}
+.finaleCard> :not(.finaleConfetti){position:relative;z-index:1}
+.finaleTitle{margin:.16em 0 .3em;color:#ffe8b6;font-size:clamp(32px,4.2vw,68px)}
+.finaleTitle .spark{color:#e4b976}
+.finaleWinners{display:flex;justify-content:center;align-items:stretch;gap:14px;flex-wrap:wrap;margin:15px auto 22px}
+.finaleWinner{flex:1 1 190px;max-width:310px;min-width:0;background:#112b2d;border:1px solid #d5ae66;border-radius:20px;padding:12px;box-shadow:0 12px 30px #030c1566;animation:finaleReveal .8s cubic-bezier(.15,.83,.3,1) both;animation-delay:calc(var(--winner-index,0)*.13s)}
+.finaleWinners.single .finaleWinner{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center;gap:clamp(12px,3vw,48px);max-width:880px;width:100%;padding:16px;text-align:left}
+.finalePhotoFrame{height:clamp(140px,30vh,320px);background:#102225;border-radius:13px;overflow:hidden;display:grid;place-items:center}
+.finaleWinners.single .finalePhotoFrame{height:clamp(180px,40vh,420px)}
+.finalePhotoFrame img{width:100%;height:100%;display:block;object-fit:contain}
+.finalePlaceholder{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:var(--muted);font-size:.77em;padding:12px}
+.finalePlaceholder b{font-size:clamp(42px,8vw,95px);color:var(--gold);line-height:1}
+.finaleWinner h3{margin:8px 0 2px;color:var(--cream);font-family:Georgia,serif;font-weight:600;font-size:clamp(24px,3vw,45px);overflow-wrap:anywhere}
+.finaleWinner .finalePoints{color:var(--gold);font-size:clamp(19px,2.1vw,36px);font-weight:750;margin:4px 0}
+.finaleWinner .eyebrow{margin-top:8px}
+.finaleCard .ranking{max-width:760px;margin:12px auto 20px;text-align:left}
+.finaleCard .actions{justify-content:center}
+.finaleConfetti{position:absolute!important;z-index:0!important;inset:0;pointer-events:none;overflow:hidden}
+.finaleConfetti i{position:absolute;top:-20px;left:var(--x);height:12px;width:7px;border-radius:2px;background:var(--c);animation:finaleConfetti var(--d) ease-in var(--delay) both;opacity:0}
+@keyframes finaleReveal{from{opacity:0;transform:translateY(25px) scale(.93)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes finaleConfetti{0%{opacity:0;transform:translate3d(0,-20px,0) rotate(0)}12%{opacity:.9}80%{opacity:.78}100%{opacity:0;transform:translate3d(var(--drift),calc(100vh + 30px),0) rotate(720deg)}}
+@media(max-width:650px){.finaleWinners.single .finaleWinner{display:block;text-align:center}.finaleWinner{flex-basis:42%}.finaleWinners.single .finalePhotoFrame{height:34vh}.finalePhotoFrame{height:20vh}}
+@media(prefers-reduced-motion:reduce){.finaleWinner{animation:none}.finaleConfetti{display:none}}
 </style></head>
 <body><main class="wrap">
 <header><div class="brand"><div class="star" aria-hidden="true">✦</div><div><div class="eyebrow">Семейный квиз · 1 января 2027</div><h1>Новогодний переполох</h1></div></div><div class="tools"><button id="musicToggle" aria-pressed="false">♫ Музыка: выкл.</button><button id="playlistOpen">♫ Плейлист</button><button id="karaokeOpen">🎤 Караоке</button><button id="fullscreen">⛶ На весь экран</button><button id="settings">⚙ Игроки</button><button id="horoOpen">✦ Гороскоп</button><button id="wheelOpen">◉ Очередь</button><button id="finish">Итоги</button></div></header>
@@ -52,7 +78,7 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 <div class="actions"><button id="timerToggle">▶ Таймер</button><button id="clockSoundToggle" aria-pressed="true" class="ghost">Звук таймера: вкл.</button><button id="reveal" class="primary">Показать ответ</button><span class="spacer"></span><button id="musicQuestion" class="ghost" aria-pressed="false">♫ Музыка: выкл.</button><button id="back" class="ghost">К полю</button></div>
 <div id="award" class="award" hidden></div></div></section>
 <section class="modal" id="settingsModal" hidden><div class="card settings" role="dialog" aria-modal="true"><div class="eyebrow">Настройка игры</div><h2>Кто играет?</h2><p>Оставьте имена родных или впишите названия команд. Пустое поле убирает игрока.</p><div class="inputs" id="nameInputs"></div><label>Время на вопрос<select id="duration"><option value="30">30 секунд</option><option value="45">45 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></label><div class="actions" style="margin-top:20px"><button class="primary" id="saveSettings">Сохранить</button><button id="cancelSettings">Отмена</button></div></div></section>
-<section class="modal" id="finishModal" hidden><div class="card settings" role="dialog" aria-modal="true"><div class="eyebrow">Семейное жюри подводит итоги</div><h2>Золотая мандаринка</h2><div class="ranking" id="ranking"></div><div class="actions"><button class="primary" id="closeFinish">Назад к игре</button><button id="restart">Новая игра</button></div></div></section>
+<section class="modal" id="finishModal" hidden><div class="card finaleCard" role="dialog" aria-modal="true" aria-labelledby="finaleTitle"><div id="finaleConfetti" class="finaleConfetti" aria-hidden="true"></div><div class="eyebrow">Новогодний переполох · 2027</div><h2 class="finaleTitle" id="finaleTitle">Итоги игры</h2><div id="finaleWinners" class="finaleWinners" aria-live="polite"></div><div class="ranking" id="ranking"></div><div class="actions"><button class="primary" id="closeFinish">Назад к игре</button><button id="restart">Новая игра</button></div></div></section>
 <section class="modal" id="resetModal" hidden><div class="card settings" role="dialog" aria-modal="true" aria-labelledby="resetTitle"><h2 id="resetTitle">Начать игру заново?</h2><p>Все баллы и сыгранные вопросы будут сброшены. Настройки игроков сохранятся.</p><div class="actions"><button id="resetConfirm" class="primary">Да, начать заново</button><button id="resetCancel">Отмена</button></div></div></section>
 <section class="modal" id="playlistModal" hidden><div class="card playlistCard" role="dialog" aria-modal="true" aria-labelledby="playlistTitle"><div class="questionbar"><h2 id="playlistTitle">Новогодний плейлист</h2><button id="playlistClose">К игре</button></div><p class="playlistHint">16 песен в смешанном порядке. Введите семейный код один раз, чтобы открыть присланные записи.</p><div class="playlistControls" id="playlistUnlockRow"><input id="playlistKey" aria-label="Семейный код для музыки" placeholder="Семейный код" autocomplete="off" style="width: min(100%, 260px);text-transform:uppercase"><button id="playlistUnlock" class="primary">Открыть песни</button></div><div id="playlistStatus" class="playlistStatus" role="status">Откройте песни семейным кодом · доступна фоновая мелодия</div><div class="playlistControls"><button id="playPrev">◀ Пред.</button><button id="playlistPlay" class="primary">▶ Играть</button><button id="playNext">След. ▶</button><button id="playlistBackground">Фоновая мелодия</button><button id="karaokeFromPlaylist">🎤 Караоке</button><label>Громкость <input id="playlistVolume" aria-label="Громкость музыки" type="range" min="0" max="100" value="22"></label></div><input id="playlistFile" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg" hidden><div class="playlistList" id="playlistList"></div></div></section>
 <section class="modal" id="karaokeModal" hidden><div class="card karaokeCard" role="dialog" aria-modal="true" aria-labelledby="karaokeTitle">
@@ -117,7 +143,32 @@ $('back').onclick=closeQ;
 $('settings').onclick=()=>{let box=$('nameInputs');box.replaceChildren();state.names.forEach((name,i)=>{let l=document.createElement('label');l.textContent='Игрок '+(i+1);let input=document.createElement('input');input.value=name;input.maxLength=24;input.id='name'+i;l.append(input);box.append(l)});$('duration').value=String(state.duration);show('settingsModal')};
 $('saveSettings').onclick=()=>{let n=Array.from({length:4},(_,i)=>$('name'+i).value.trim());if(!n.some(Boolean)){alert('Введите хотя бы одно имя');return}if(n.join('\u001f')!==state.names.join('\u001f')){state.answerOrder=[];state.orderStart=state.used.length}state.names=n;state.duration=Number($('duration').value);save();render();show('settingsModal',false)};
 $('cancelSettings').onclick=()=>show('settingsModal',false);
-function finish(){let rank=state.names.map((name,i)=>({name,score:state.scores[i]})).filter(x=>x.name).sort((a,b)=>b.score-a.score);let r=$('ranking');r.replaceChildren();rank.forEach((x,i)=>{let d=document.createElement('div');d.className='rankrow';let label=document.createElement('span');label.textContent=(i===0?'✦ ': '')+x.name;let s=document.createElement('strong');s.textContent=x.score;d.append(label,s);r.append(d)});show('finishModal')}
+
+let winnerPhotoUrls=[],winnerPhotoStatus='locked',finaleLeaders=[];
+function winnerPhotoIndex(name){
+ let v=String(name||'').trim().toLowerCase().replace(/ё/g,'е');
+ let aliases=[['мама','ольга','дмитриенко ольга геннадьевна','ольга геннадьевна'],['папа','александр','пауков александр владимирович','александр владимирович'],['бабушка','галина','дмитриенко галина петровна','галина петровна'],['дедушка','геннадий','дмитриенко геннадий алексеевич','геннадий алексеевич']];
+ return aliases.findIndex(a=>a.indexOf(v)>=0);
+}
+function renderFinaleWinners(){
+ let root=$('finaleWinners');root.replaceChildren();root.classList.toggle('single',finaleLeaders.length===1);
+ finaleLeaders.forEach((winner,i)=>{
+  let card=document.createElement('article');card.className='finaleWinner';card.style.setProperty('--winner-index',i);
+  let frame=document.createElement('div');frame.className='finalePhotoFrame';let photoIdx=winnerPhotoIndex(winner.name),url=winnerPhotoUrls[photoIdx];
+  if(url){let img=document.createElement('img');img.src=url;img.alt=winner.name+' и Маруся';frame.append(img)}else{let p=document.createElement('div');p.className='finalePlaceholder';let star=document.createElement('b');star.textContent='✦';p.append(star);if(photoIdx>=0){let msg=document.createElement('span');msg.textContent=winnerPhotoStatus==='loading'?'Фото загружается…':winnerPhotoStatus==='error'?'Фото не загрузилось':winnerPhotoStatus==='locked'?'Фото доступно по семейному коду':'';p.append(msg)}frame.append(p)}
+  let description=document.createElement('div');let badge=document.createElement('div');badge.className='eyebrow';badge.textContent='Золотая мандаринка';let name=document.createElement('h3');name.textContent=winner.name;let score=document.createElement('p');score.className='finalePoints';score.textContent=String(winner.score)+' балл.';description.append(badge,name,score);card.append(frame,description);root.append(card)
+ })
+}
+function finaleConfetti(){
+ let layer=$('finaleConfetti');layer.replaceChildren();let colors=['#eac477','#fff4d2','#d58e9d','#a9d8bd','#6fa4aa'];for(let i=0;i<58;i++){let p=document.createElement('i');p.style.setProperty('--x',Math.random()*100+'%');p.style.setProperty('--c',colors[i%colors.length]);p.style.setProperty('--d',(2.4+Math.random()*2.2)+'s');p.style.setProperty('--delay',(Math.random()*1.7)+'s');p.style.setProperty('--drift',(Math.random()*240-120)+'px');layer.append(p)}
+}
+function finish(){
+ let rank=state.names.map((name,i)=>({name,score:state.scores[i]})).filter(x=>x.name).sort((a,b)=>b.score-a.score);
+ finaleLeaders=state.used.length&&rank.length?rank.filter(x=>x.score===rank[0].score):[];
+ $('finaleTitle').textContent=finaleLeaders.length===1?'✦ Победитель игры ✦':finaleLeaders.length>1?'✦ Победители игры ✦':'Итоги игры';
+ let r=$('ranking');r.replaceChildren();rank.forEach((x,i)=>{let d=document.createElement('div');d.className='rankrow';let label=document.createElement('span');label.textContent=(finaleLeaders.includes(x)?'✦ ':'')+x.name;let point=document.createElement('strong');point.textContent=x.score;d.append(label,point);r.append(d)});
+ show('finishModal');renderFinaleWinners();if(finaleLeaders.length)finaleConfetti();else $('finaleConfetti').replaceChildren();$('closeFinish').focus()
+}
 $('finish').onclick=finish;$('closeFinish').onclick=()=>show('finishModal',false);
 let resetFromFinish=false;
 function reset(){resetFromFinish=!$('finishModal').hidden;show('finishModal',false);show('resetModal');$('resetCancel').focus()}
@@ -252,7 +303,7 @@ function familyDecrypt(key,bytes){
     if(!/^[A-Z2-9]{20}$/.test(code)){status.textContent='Введите все 20 символов семейного кода.';keyInput.focus();return;}
     accessBusy=true;unlockBtn.textContent='Открываю…';status.textContent='Загружаю первую песню…';
     var k=familyKey(code);
-    loadEncrypted(0,k).then(function(){accessKey=k;loadFamilyPhotos(code);try{localStorage.setItem('new-year-family-code',code)}catch(e){};unlockRow.hidden=true;status.textContent='Все 16 песен открыты. Нажмите ▶ Играть.';draw();playBtn.focus();loadEncrypted(1,k).catch(function(){})}).catch(function(){status.textContent='Не удалось открыть песни. Проверьте код или интернет и нажмите ещё раз.';try{localStorage.removeItem('new-year-family-code')}catch(e){}}).then(function(){accessBusy=false;unlockBtn.textContent='Открыть песни'});
+    loadEncrypted(0,k).then(function(){accessKey=k;loadFamilyPhotos(code);loadWinnerPhotos(code);try{localStorage.setItem('new-year-family-code',code)}catch(e){};unlockRow.hidden=true;status.textContent='Все 16 песен открыты. Нажмите ▶ Играть.';draw();playBtn.focus();loadEncrypted(1,k).catch(function(){})}).catch(function(){status.textContent='Не удалось открыть песни. Проверьте код или интернет и нажмите ещё раз.';try{localStorage.removeItem('new-year-family-code')}catch(e){}}).then(function(){accessBusy=false;unlockBtn.textContent='Открыть песни'});
   }
   unlockBtn.onclick=function(){unlock(keyInput.value)};
   keyInput.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();unlock(keyInput.value)}});
@@ -346,6 +397,17 @@ function familyDecrypt(key,bytes){
     x.onload=function(){if(familyPhotoPending!==code)return;familyPhotoPending='';if(x.status<200||x.status>=300)return;var urls=[];try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==2||rows[0].id!==0||rows[1].id!==1)return;var photoKey=familyKey(code);for(var i=0;i<rows.length;i++){var bytes=familyDecrypt(photoKey,cloudDecode(rows[i].payload));urls.push(URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})))}familyPhotoUrls.forEach(function(u){URL.revokeObjectURL(u)});familyPhotoUrls=urls;for(var i=0;i<urls.length;i++)$('familyPhoto'+i).src=urls[i];$('familyPhotoRail').hidden=false;$('familyLayout').classList.add('hasPhotos');familyPhotoCode=code}catch(e){urls.forEach(function(u){URL.revokeObjectURL(u)})}};
     x.onerror=x.ontimeout=function(){if(familyPhotoPending===code)familyPhotoPending=''};x.send();
   }
+
+  var winnerPhotoCode='',winnerPhotoPending='';
+  function loadWinnerPhotos(raw){
+    var code=String(raw||'').trim().toUpperCase().replace(/\s/g,'');if(!/^[A-Z2-9]{20}$/.test(code)||winnerPhotoCode===code||winnerPhotoPending===code)return;
+    winnerPhotoPending=code;winnerPhotoStatus='loading';if(!$('finishModal').hidden)renderFinaleWinners();
+    var x=new XMLHttpRequest();x.open('GET',cloudApi.replace(/karaoke_texts$/,'family_winner_photos')+'?select=id,payload&order=id.asc',true);x.timeout=20000;x.setRequestHeader('apikey',cloudKey);x.setRequestHeader('Authorization','Bearer '+cloudKey);x.setRequestHeader('x-client-info',cloudHex(familyKey('photo:'+code)));
+    function failed(){if(winnerPhotoPending!==code)return;winnerPhotoPending='';winnerPhotoStatus='error';if(!$('finishModal').hidden)renderFinaleWinners()}
+    x.onload=function(){if(winnerPhotoPending!==code)return;if(x.status<200||x.status>=300){failed();return}var urls=[];try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==4||rows.some(function(row,i){return row.id!==i}))throw Error('Missing photos');var key=familyKey(code);rows.forEach(function(row){var bytes=familyDecrypt(key,cloudDecode(row.payload));if(bytes[0]!==255||bytes[1]!==216)throw Error('Invalid photo');urls.push(URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})))});winnerPhotoUrls.forEach(function(u){URL.revokeObjectURL(u)});winnerPhotoUrls=urls;winnerPhotoCode=code;winnerPhotoPending='';winnerPhotoStatus='ready';if(!$('finishModal').hidden)renderFinaleWinners()}catch(e){urls.forEach(function(u){URL.revokeObjectURL(u)});failed()}};
+    x.onerror=x.ontimeout=failed;x.send();
+  }
+  loadWinnerPhotos(initialCode);
   loadFamilyPhotos(initialCode);
   kReady=true;
 bg.addEventListener('play',update);bg.addEventListener('pause',update);bg.addEventListener('ended',function(){if(current>=0)step(1)});draw();
