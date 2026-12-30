@@ -125,12 +125,17 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 .questionSongList button{text-align:left;font-size:clamp(11px,.9vw,16px);padding:.45rem .7rem;min-width:0;overflow-wrap:anywhere}
 .questionSongList button.active{border-color:var(--gold);color:var(--gold);background:#394638}
 @media(max-width:650px){.questionSongList{grid-template-columns:repeat(2,minmax(0,1fr))}.questionMusicInfo{flex-basis:100%;order:-1}}
+
+.photoNotice{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 12px;padding:8px 11px;background:#1a3030;border:1px solid var(--line);border-radius:10px;font-size:clamp(12px,.85vw,16px);color:var(--muted)}
+.photoNotice span{flex:1 1 200px}.photoNotice button{font-size:inherit;padding:.35rem .65rem}
+.photoCodeBox{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.photoCodeBox input{background:#12272e;color:var(--cream);border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:min(100%,235px);font-size:inherit;text-transform:uppercase}
 </style></head>
 <body><main class="wrap">
 <header><div class="brand"><div class="star" aria-hidden="true">✦</div><div><div class="eyebrow">Семейный квиз · 1 января 2027</div><h1>Новогодний переполох</h1></div></div><div class="tools"><button id="musicToggle" aria-pressed="false">♫ Музыка: выкл.</button><button id="playlistOpen">♫ Плейлист</button><button id="karaokeOpen">🎤 Караоке</button><button id="fullscreen">⛶ На весь экран</button><button id="settings">⚙ Игроки</button><button id="horoOpen">✦ Гороскоп</button><button id="wheelOpen">◉ Очередь</button><button id="finish">Итоги</button></div></header>
 <div id="scores" class="scores"></div><div class="orderStrip" id="orderStrip" aria-label="Очередь ответов" hidden></div>
 <div class="boardtop"><p>Выберите тему и стоимость вопроса. Время на ответ — <span id="boardDuration">45</span> секунд.</p><p id="progress"></p></div>
-<div id="familyLayout" class="familyLayout"><aside id="familyPhotoRail" class="familyPhotoRail" aria-label="Семейные фотографии" hidden><figure><img id="familyPhoto0" alt="Семейное фото с бабушкой и дедушкой" width="714" height="960"></figure><figure><img id="familyPhoto1" alt="Семейное фото с родителями" width="905" height="750"></figure></aside><div id="board" class="board" aria-label="Игровое поле"></div></div>
+<div id="photoNotice" class="photoNotice" role="status" hidden><span id="photoMessage">Загрузка семейных фото…</span><button id="photoRetry" hidden>Повторить</button><button id="photoEnterCode" hidden>Семейный код</button><div class="photoCodeBox" id="photoCodeBox" hidden><input id="photoCodeInput" aria-label="Семейный код для фотографий" placeholder="Семейный код" autocomplete="off" maxlength="20"><button class="primary" id="photoCodeSubmit">Открыть фото</button></div></div><div id="familyLayout" class="familyLayout"><aside id="familyPhotoRail" class="familyPhotoRail" aria-label="Семейные фотографии" hidden><figure><img id="familyPhoto0" alt="Семейное фото с бабушкой и дедушкой" width="714" height="960"></figure><figure><img id="familyPhoto1" alt="Семейное фото с родителями" width="905" height="750"></figure></aside><div id="board" class="board" aria-label="Игровое поле"></div></div>
 <div class="foot"><span>Ведущая: Маруся · Спорные ответы решает ведущая</span><button id="reset" class="ghost">Начать заново</button></div>
 </main>
 <audio id="backgroundMusic" preload="auto" loop src="background.mp3" aria-hidden="true"></audio>
@@ -505,32 +510,79 @@ function familyDecrypt(key,bytes){
   $('karaokeCancel').onclick=function(){kEdit.hidden=true;$('karaokeEdit').focus()};
   $('karaokeImport').onclick=function(){$('karaokeFile').click()};$('karaokeFile').onchange=function(){var f=this.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){kText.value=String(reader.result||'');kText.focus()};reader.readAsText(f);this.value=''};
   bg.addEventListener('timeupdate',refreshKaraoke);bg.addEventListener('loadedmetadata',refreshKaraoke);
-  var familyPhotoCode='',familyPhotoPending='',familyPhotoUrls=[];
+
+  var familyPhotoCode='',familyPhotoPending='',familyPhotoUrls=[],mainPhotoState='locked',mainPhotoError='';
+  var winnerPhotoCode='',winnerPhotoPending='',winnerPhotoError='',photoActiveCode='';
+  function photoNotice(){
+    var ok=mainPhotoState==='ready'&&winnerPhotoStatus==='ready',busy=mainPhotoState==='loading'||winnerPhotoStatus==='loading';
+    var problem=mainPhotoError||winnerPhotoError;
+    $('photoNotice').hidden=ok;
+    if(ok){$('photoCodeBox').hidden=true;return}
+    $('photoMessage').textContent=busy?'Загружаем семейные фотографии…':problem||'Фото доступны после ввода семейного кода.';
+    $('photoRetry').hidden=busy||!photoActiveCode;
+    $('photoEnterCode').hidden=busy;
+  }
+  function protectedPhotoRows(table,code,count){
+    return new Promise(function(resolve,reject){
+      var x=new XMLHttpRequest();
+      try{x.open('GET',cloudApi.replace(/karaoke_texts$/,table)+'?select=id,payload&order=id.asc',true);x.timeout=18000;x.setRequestHeader('apikey',cloudKey);x.setRequestHeader('Authorization','Bearer '+cloudKey);x.setRequestHeader('x-client-info',cloudHex(familyKey('photo:'+code)))}catch(e){reject(Error('connection'));return}
+      x.onload=function(){if(x.status<200||x.status>=300){reject(Error(x.status===401||x.status===403?'code':'connection'));return}try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==count||rows.some(function(row,i){return row.id!==i||typeof row.payload!=='string'}))throw Error('code');resolve(rows)}catch(e){reject(Error('code'))}};
+      x.onerror=x.ontimeout=function(){reject(Error('connection'))};try{x.send()}catch(e){reject(Error('connection'))}
+    });
+  }
+  function photoDataUrl(payload,key){
+    var enc;try{enc=cloudDecode(payload)}catch(e){return Promise.reject(Error('code'))}
+    return decryptAudio(enc,key).then(function(decoded){
+      var bytes=decoded instanceof Uint8Array?decoded:new Uint8Array(decoded);
+      if(bytes[0]!==255||bytes[1]!==216)throw Error('code');
+      return new Promise(function(resolve,reject){
+        var img=new Image(),blob='',complete=false,timeout;
+        function done(url){if(complete)return;complete=true;clearTimeout(timeout);img.onload=img.onerror=null;resolve(url)}
+        function failed(){if(complete)return;complete=true;clearTimeout(timeout);img.onload=img.onerror=null;if(blob){try{URL.revokeObjectURL(blob)}catch(e){}}reject(Error('image'))}
+        function fallback(){if(complete)return;try{if(blob){failed();return}if(!window.URL||!URL.createObjectURL)throw Error('blob');blob=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));img.onload=function(){done(blob)};img.onerror=failed;img.src=blob}catch(e){failed()}}
+        timeout=setTimeout(function(){if(!blob){try{fallback()}catch(e){failed()}timeout=setTimeout(failed,5000)}else failed()},5000);
+        img.onload=function(){done(img.src)};img.onerror=fallback;
+        try{img.src='data:image/jpeg;base64,'+cloudB64(bytes)}catch(e){fallback()}
+      })
+    }).catch(function(e){throw Error(e&&e.message==='image'?'image':'code')})
+  }
+  function photoErrorText(e){return e&&e.message==='connection'?'Телевизор не смог подключиться к хранилищу фото. Нажмите «Повторить».':e&&e.message==='image'?'Браузер не смог открыть фотографии. Попробуйте ещё раз.':'Не удалось открыть фотографии. Проверьте семейный код.'}
+  function releasePhotoUrls(urls){urls.forEach(function(u){if(u&&u.indexOf('blob:')===0){try{URL.revokeObjectURL(u)}catch(e){}}})}
+  function photoRowsToUrls(rows,key){var urls=[];return rows.reduce(function(p,row){return p.then(function(){return photoDataUrl(row.payload,key).then(function(url){urls.push(url)})})},Promise.resolve()).then(function(){return urls},function(e){releasePhotoUrls(urls);throw e})}
+  function rememberPhotoCode(code){photoActiveCode=code;keyInput.value=code;try{localStorage.setItem('new-year-family-code',code)}catch(e){}}
   function loadFamilyPhotos(raw){
     var code=String(raw||'').trim().toUpperCase().replace(/\s/g,'');if(!/^[A-Z2-9]{20}$/.test(code)||familyPhotoCode===code||familyPhotoPending===code)return;
-    familyPhotoPending=code;var x=new XMLHttpRequest();x.open('GET',cloudApi.replace(/karaoke_texts$/,'family_photos')+'?select=id,payload&order=id.asc',true);x.timeout=20000;x.setRequestHeader('apikey',cloudKey);x.setRequestHeader('Authorization','Bearer '+cloudKey);x.setRequestHeader('x-client-info',cloudHex(familyKey('photo:'+code)));
-    x.onload=function(){if(familyPhotoPending!==code)return;familyPhotoPending='';if(x.status<200||x.status>=300)return;var urls=[];try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==2||rows[0].id!==0||rows[1].id!==1)return;var photoKey=familyKey(code);for(var i=0;i<rows.length;i++){var bytes=familyDecrypt(photoKey,cloudDecode(rows[i].payload));urls.push(URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})))}familyPhotoUrls.forEach(function(u){URL.revokeObjectURL(u)});familyPhotoUrls=urls;for(var i=0;i<urls.length;i++)$('familyPhoto'+i).src=urls[i];$('familyPhotoRail').hidden=false;$('familyLayout').classList.add('hasPhotos');familyPhotoCode=code;refreshFinalePhotos()}catch(e){urls.forEach(function(u){URL.revokeObjectURL(u)})}};
-    x.onerror=x.ontimeout=function(){if(familyPhotoPending===code)familyPhotoPending=''};x.send();
+    photoActiveCode=code;familyPhotoPending=code;mainPhotoState='loading';mainPhotoError='';photoNotice();
+    protectedPhotoRows('family_photos',code,2).then(function(rows){return photoRowsToUrls(rows,familyKey(code))}).then(function(urls){
+      if(familyPhotoPending!==code){releasePhotoUrls(urls);return}
+      familyPhotoPending='';releasePhotoUrls(familyPhotoUrls);familyPhotoUrls=urls;for(var i=0;i<urls.length;i++)$('familyPhoto'+i).src=urls[i];
+      $('familyPhotoRail').hidden=false;$('familyLayout').classList.add('hasPhotos');familyPhotoCode=code;mainPhotoState='ready';mainPhotoError='';rememberPhotoCode(code);photoNotice();refreshFinalePhotos()
+    }).catch(function(e){if(familyPhotoPending!==code)return;familyPhotoPending='';mainPhotoState='error';mainPhotoError=photoErrorText(e);photoNotice()})
   }
-
-  var winnerPhotoCode='',winnerPhotoPending='';
   function loadWinnerPhotos(raw){
     var code=String(raw||'').trim().toUpperCase().replace(/\s/g,'');if(!/^[A-Z2-9]{20}$/.test(code)||winnerPhotoCode===code||winnerPhotoPending===code)return;
-    winnerPhotoPending=code;winnerPhotoStatus='loading';refreshFinalePhotos();
-    var x=new XMLHttpRequest();x.open('GET',cloudApi.replace(/karaoke_texts$/,'family_winner_photos')+'?select=id,payload&order=id.asc',true);x.timeout=20000;x.setRequestHeader('apikey',cloudKey);x.setRequestHeader('Authorization','Bearer '+cloudKey);x.setRequestHeader('x-client-info',cloudHex(familyKey('photo:'+code)));
-    function failed(){if(winnerPhotoPending!==code)return;winnerPhotoPending='';winnerPhotoStatus='error';refreshFinalePhotos()}
-    x.onload=function(){if(winnerPhotoPending!==code)return;if(x.status<200||x.status>=300){failed();return}var urls=[];try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==4||rows.some(function(row,i){return row.id!==i}))throw Error('Missing photos');var key=familyKey(code);rows.forEach(function(row){var bytes=familyDecrypt(key,cloudDecode(row.payload));if(bytes[0]!==255||bytes[1]!==216)throw Error('Invalid photo');urls.push(URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'})))});winnerPhotoUrls.forEach(function(u){URL.revokeObjectURL(u)});winnerPhotoUrls=urls;winnerPhotoCode=code;winnerPhotoPending='';winnerPhotoStatus='ready';refreshFinalePhotos()}catch(e){urls.forEach(function(u){URL.revokeObjectURL(u)});failed()}};
-    x.onerror=x.ontimeout=failed;x.send();
+    photoActiveCode=code;winnerPhotoPending=code;winnerPhotoStatus='loading';winnerPhotoError='';photoNotice();refreshFinalePhotos();
+    protectedPhotoRows('family_winner_photos',code,4).then(function(rows){return photoRowsToUrls(rows,familyKey(code))}).then(function(urls){
+      if(winnerPhotoPending!==code){releasePhotoUrls(urls);return}winnerPhotoPending='';releasePhotoUrls(winnerPhotoUrls);winnerPhotoUrls=urls;winnerPhotoCode=code;winnerPhotoStatus='ready';winnerPhotoError='';rememberPhotoCode(code);photoNotice();refreshFinalePhotos()
+    }).catch(function(e){if(winnerPhotoPending!==code)return;winnerPhotoPending='';winnerPhotoStatus='error';winnerPhotoError=photoErrorText(e);photoNotice();refreshFinalePhotos()})
   }
-  loadWinnerPhotos(initialCode);
-  loadFamilyPhotos(initialCode);
+  function connectPhotos(code){
+    code=String(code||'').trim().toUpperCase().replace(/\s/g,'');
+    if(!/^[A-Z2-9]{20}$/.test(code)){$('photoMessage').textContent='Введите все 20 символов семейного кода.';$('photoCodeBox').hidden=false;$('photoCodeInput').focus();return}
+    $('photoCodeBox').hidden=true;loadFamilyPhotos(code);loadWinnerPhotos(code)
+  }
+  $('photoRetry').onclick=function(){connectPhotos(photoActiveCode)};
+  $('photoEnterCode').onclick=function(){$('photoCodeBox').hidden=false;$('photoCodeInput').focus()};
+  $('photoCodeSubmit').onclick=function(){connectPhotos($('photoCodeInput').value)};
+  $('photoCodeInput').addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();$('photoCodeSubmit').click()}});
+  photoNotice();if(initialCode)connectPhotos(initialCode);
   kReady=true;
 bg.addEventListener('play',function(){qMusicError='';update()});bg.addEventListener('pause',update);bg.addEventListener('ended',function(){if(current>=0)step(1)});draw();
 })();
 document.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)<0)return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=='playlistKey')return;
   var modal=document.querySelector('.modal:not([hidden])'), root=modal||document.querySelector('main');
-  var buttons=Array.prototype.slice.call(root.querySelectorAll('button:not(:disabled), #playlistKey:not(:disabled), #karaokeTrack:not(:disabled), #karaokeText:not(:disabled)')).filter(function(b){return b.offsetWidth&&b.offsetHeight});
+  var buttons=Array.prototype.slice.call(root.querySelectorAll('button:not(:disabled), #playlistKey:not(:disabled), #karaokeTrack:not(:disabled), #karaokeText:not(:disabled), #photoCodeInput:not(:disabled)')).filter(function(b){return b.offsetWidth&&b.offsetHeight});
   var current=document.activeElement;if(buttons.indexOf(current)<0){if(buttons.length){buttons[0].focus();e.preventDefault()}return}
   var a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2,best=null,score=Infinity;
   buttons.forEach(function(b){if(b===current)return;var r=b.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
