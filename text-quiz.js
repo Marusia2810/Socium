@@ -36,7 +36,7 @@ function renderPage(){
   if(e.target.id!=='tq-answer-form')return;e.preventDefault();if(answered||!deck[idx])return;
   const values=new FormData(e.target);given=[String(values.get('author')||'').trim(),String(values.get('title')||'').trim()];
   if(mode==='options'&&given.some(x=>!x))return;
-  if(mode==='options'){const q=deck[idx];correct=[given[0]===q.author,given[1]===q.title]}else correct=[false,false];
+  if(mode==='options'){const q=deck[idx];correct=[given[0]===q.author,given[1]===q.title];window.SOCIUM_VOSHIKI?.award('text',correct.flatMap((ok,i)=>ok?[data.indexOf(q)+':'+i]:[]))}else correct=[false,false];
   answered=true;draw(true);
  });
  root.addEventListener('click',e=>{
