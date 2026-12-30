@@ -522,13 +522,27 @@ function familyDecrypt(key,bytes){
     $('photoRetry').hidden=busy||!photoActiveCode;
     $('photoEnterCode').hidden=busy;
   }
-  function protectedPhotoRows(table,code,count){
+  function directPhotoRows(table,code,count){
     return new Promise(function(resolve,reject){
       var x=new XMLHttpRequest();
       try{x.open('GET',cloudApi.replace(/karaoke_texts$/,table)+'?select=id,payload&order=id.asc',true);x.timeout=18000;x.setRequestHeader('apikey',cloudKey);x.setRequestHeader('Authorization','Bearer '+cloudKey);x.setRequestHeader('x-client-info',cloudHex(familyKey('photo:'+code)))}catch(e){reject(Error('connection'));return}
       x.onload=function(){if(x.status<200||x.status>=300){reject(Error(x.status===401||x.status===403?'code':'connection'));return}try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==count||rows.some(function(row,i){return row.id!==i||typeof row.payload!=='string'}))throw Error('code');resolve(rows)}catch(e){reject(Error('code'))}};
       x.onerror=x.ontimeout=function(){reject(Error('connection'))};try{x.send()}catch(e){reject(Error('connection'))}
     });
+  }
+
+  function tvPhotoRows(table,code,count){
+    return new Promise(function(resolve,reject){
+      var x=new XMLHttpRequest();
+      try{x.open('POST',cloudApi.replace(/rest\/v1\/karaoke_texts$/,'functions/v1/family-photo-tv'),true);x.timeout=9500;x.setRequestHeader('Content-Type','text/plain;charset=UTF-8')}catch(e){reject(Error('connection'));return}
+      x.onload=function(){if(x.status<200||x.status>=300){reject(Error(x.status===401||x.status===403?'code':'connection'));return}try{var rows=JSON.parse(x.responseText);if(!Array.isArray(rows)||rows.length!==count||rows.some(function(row,i){return row.id!==i||typeof row.payload!=='string'}))throw Error('code');resolve(rows)}catch(e){reject(Error('code'))}};
+      x.onerror=x.ontimeout=function(){reject(Error('connection'))};
+      try{x.send(JSON.stringify({proof:cloudHex(familyKey('photo:'+code)),scope:table==='family_photos'?'main':'winner'}))}catch(e){reject(Error('connection'))}
+    });
+  }
+  function protectedPhotoRows(table,code,count){
+    // Try the preflight-free transport first, preserving the original private API as a fallback.
+    return tvPhotoRows(table,code,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','tv');return rows},function(){return directPhotoRows(table,code,count).then(function(rows){$('photoNotice').setAttribute('data-photo-route','direct');return rows})})
   }
   function photoDataUrl(payload,key){
     var enc;try{enc=cloudDecode(payload)}catch(e){return Promise.reject(Error('code'))}
