@@ -29,7 +29,16 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 @media(prefers-reduced-motion:reduce){.horoModal,.horoBody{transition:none}}
 .orderStrip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 15px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;background:#142b30}.orderStrip strong{color:var(--gold);font-size:.84em}.orderEntry{padding:5px 10px;border-radius:8px;background:#243b3d;color:var(--muted);font-size:.83em;white-space:nowrap}.orderEntry.current{outline:1px solid var(--gold);background:#4b4935;color:var(--cream);font-weight:700}.turnQuestion{margin:8px 0 0;color:var(--mint);font-size:clamp(16px,1.4vw,25px);font-weight:700}
 .wheelModal{background:radial-gradient(ellipse at 50% 20%,#2e504c 0%,#152c32 46%,#08151e 100%);z-index:11;backdrop-filter:none}.wheelCard{width:min(1220px,100%);max-height:92vh;overflow:auto;background:linear-gradient(145deg,#264643,#162b33);border:1px solid #9a8159;border-radius:24px;padding:clamp(20px,3vw,48px);box-shadow:0 25px 100px #020b13a0}.wheelHeader{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.wheelHeader h2{color:var(--cream)}.wheelContent{display:grid;grid-template-columns:1.04fr .96fr;gap:clamp(20px,4vw,64px);align-items:center;margin:20px 0}.wheelDisc{position:relative;width:min(100%,420px,52vh);aspect-ratio:1;margin:18px auto 0;border-radius:50%;border:5px solid var(--gold);background:#10242a;box-shadow:0 0 0 5px #253d38,0 12px 32px #0006}.wheelDisc canvas{border-radius:50%;width:100%;height:100%;display:block;transform:rotate(0deg)}.wheelPointer{position:absolute;top:-18px;left:50%;transform:translateX(-50%);z-index:2;width:0;height:0;border-left:15px solid transparent;border-right:15px solid transparent;border-top:39px solid #f6db9c;filter:drop-shadow(0 3px 4px #0009)}.wheelResult{min-width:0}.wheelResult h3{margin:0 0 12px;color:var(--gold);font-size:clamp(20px,2vw,34px);font-weight:600}.wheelOrder{list-style:none;padding:0;margin:0;display:grid;gap:8px}.wheelOrder li{min-height:44px;display:flex;align-items:center;gap:12px;padding:10px 14px;border:1px solid #52695e;border-radius:10px;background:#13272e;color:#a8b9b3;font-size:clamp(16px,1.65vw,27px)}.wheelOrder li.chosen{color:var(--cream);background:#24483e;border-color:#789d85;font-weight:650}.wheelOrder li.latest{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}.wheelNo{width:28px;color:var(--gold);font-variant-numeric:tabular-nums}.wheelStatus{color:var(--mint);font-size:clamp(16px,1.2vw,22px);min-height:2em;margin:16px 0 4px}.wheelControls{display:flex;justify-content:center;flex-wrap:wrap;gap:12px}.wheelControls button{font-size:clamp(14px,1.3vw,23px)}
-@media(max-width:750px){.wheelContent{display:flex;flex-direction:column;gap:15px;margin:12px 0}.wheelDisc{width:min(72vw,260px,34vh)}.wheelResult{width:100%}.wheelOrder{grid-template-columns:repeat(2,minmax(0,1fr))}.wheelOrder li{min-height:38px;padding:6px 8px;gap:5px}.wheelStatus{min-height:0;margin:8px 0}.wheelCard{padding:18px}}@media(prefers-reduced-motion:reduce){.wheelDisc canvas{transition-duration:.2s!important}}</style></head>
+@media(max-width:750px){.wheelContent{display:flex;flex-direction:column;gap:15px;margin:12px 0}.wheelDisc{width:min(72vw,260px,34vh)}.wheelResult{width:100%}.wheelOrder{grid-template-columns:repeat(2,minmax(0,1fr))}.wheelOrder li{min-height:38px;padding:6px 8px;gap:5px}.wheelStatus{min-height:0;margin:8px 0}.wheelCard{padding:18px}}@media(prefers-reduced-motion:reduce){.wheelDisc canvas{transition-duration:.2s!important}}
+/* Subtle falling snow behind the quiz and each dialog. */
+.snowLayer{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.wrap{position:relative;z-index:1}
+.modal>.snowLayer{position:absolute;inset:0}
+.modal>.snowLayer~*{position:relative;z-index:1}
+.snowFlake{position:absolute;top:-30px;left:var(--left);width:var(--size);height:var(--size);font-size:var(--size);line-height:1;text-align:center;color:#eaf6ff;opacity:var(--opacity);animation:snowFall var(--duration) linear var(--delay) infinite;will-change:transform;text-shadow:0 0 5px #effaff55}
+@keyframes snowFall{0%{transform:translate3d(0,-35px,0) rotate(0deg)}50%{transform:translate3d(var(--drift),50vh,0) rotate(100deg)}100%{transform:translate3d(0,calc(100vh + 65px),0) rotate(210deg)}}
+@media(prefers-reduced-motion:reduce){.snowLayer{display:none}}
+</style></head>
 <body><main class="wrap">
 <header><div class="brand"><div class="star" aria-hidden="true">✦</div><div><div class="eyebrow">Семейный квиз · 1 января 2027</div><h1>Новогодний переполох</h1></div></div><div class="tools"><button id="musicToggle" aria-pressed="false">♫ Музыка: выкл.</button><button id="playlistOpen">♫ Плейлист</button><button id="karaokeOpen">🎤 Караоке</button><button id="fullscreen">⛶ На весь экран</button><button id="settings">⚙ Игроки</button><button id="horoOpen">✦ Гороскоп</button><button id="wheelOpen">◉ Очередь</button><button id="finish">Итоги</button></div></header>
 <div id="scores" class="scores"></div><div class="orderStrip" id="orderStrip" aria-label="Очередь ответов" hidden></div>
@@ -123,6 +132,23 @@ function orderValid(){let ids=activePlayerIndices(),o=state.answerOrder;return A
 function answerTurn(){if(!orderValid()||state.used.length>=30)return null;let start=Number.isInteger(state.orderStart)?state.orderStart:0;return state.answerOrder[((state.used.length-start)%state.answerOrder.length+state.answerOrder.length)%state.answerOrder.length]}
 function renderOrder(){let row=$('orderStrip');row.replaceChildren();if(!orderValid()){row.hidden=true;return}let label=document.createElement('strong');label.textContent='Очередь ответов:';row.append(label);let cur=answerTurn();state.answerOrder.forEach((id,i)=>{let item=document.createElement('span');item.className='orderEntry'+(id===cur?' current':'');item.textContent=(i+1)+'. '+state.names[id]+(id===cur?' · сейчас':'');row.append(item)});row.hidden=false}
 let wheelChosen=[],wheelRemaining=[],wheelBusy=false,wheelStartTimer=null,wheelFinishTimer=null,wheelToken=0;
+
+let wheelAudio=null,wheelSoundNodes=[],wheelSoundGain=null;
+function wheelSoundCancel(){wheelSoundNodes.forEach(o=>{try{o.stop()}catch(e){}});wheelSoundNodes=[];if(wheelSoundGain){try{wheelSoundGain.disconnect()}catch(e){}wheelSoundGain=null}}
+function wheelSoundStart(){
+ wheelSoundCancel();
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  if(!wheelAudio)wheelAudio=new AC();
+  if(wheelAudio.state==='suspended'||wheelAudio.state==='interrupted'){let p=wheelAudio.resume();if(p&&p.catch)p.catch(()=>{})}
+  let a=wheelAudio,t=a.currentTime+.035,g=a.createGain();g.gain.value=.18;g.connect(a.destination);wheelSoundGain=g;
+  function tone(at,f,amp,decay,type){let o=a.createOscillator(),v=a.createGain();o.type=type||'sine';o.frequency.value=f;v.gain.setValueAtTime(.0001,t+at);v.gain.exponentialRampToValueAtTime(amp,t+at+.003);v.gain.exponentialRampToValueAtTime(.0001,t+at+decay);o.connect(v);v.connect(g);o.onended=()=>{try{o.disconnect();v.disconnect()}catch(e){}};wheelSoundNodes.push(o);o.start(t+at);o.stop(t+at+decay+.01)}
+  // Quiet, rounded mechanical clicks tapering toward the selected name.
+  let at=0,k=0;while(at<2.32){tone(at,k%2?700:850,.22,.038,'sine');tone(at,1250,.048,.022,'triangle');at+=.063+Math.pow(at/2.4,2.4)*.36;k++}
+  // A soft single chime, with inharmonic bell partials.
+  [[690,.25,.65],[1130,.11,.44],[1750,.05,.27]].forEach(m=>tone(2.49,m[0],m[1],m[2],'sine'));
+ }catch(e){}
+}
 const WHEEL_COLORS=['#3c7b66','#a16b70','#997d43','#3c7286'];
 function wheelDraw(ids){
  let c=$('wheelCanvas'),g=c.getContext('2d');if(!g)return;let n=ids.length||1,r=288,center=300,step=2*Math.PI/n;
@@ -133,12 +159,12 @@ function wheelDraw(ids){
 }
 function wheelResetAngle(){let c=$('wheelCanvas');c.style.transition='none';c.style.transform='rotate(0deg)';void c.offsetWidth}
 function wheelList(latest){let list=$('wheelOrder');list.replaceChildren();let total=activePlayerIndices().length;for(let i=0;i<total;i++){let li=document.createElement('li'),num=document.createElement('span'),name=document.createElement('span');num.className='wheelNo';num.textContent=(i+1)+'.';let filled=i<wheelChosen.length;li.className=filled?'chosen'+(latest&&i===wheelChosen.length-1?' latest':''):'';name.textContent=filled?state.names[wheelChosen[i]]:'Ещё не выбрано';li.append(num,name);list.append(li)}let complete=wheelChosen.length===total&&total>0;$('wheelSpin').textContent=wheelChosen.length?'Крутить дальше':'Крутить колесо';$('wheelSpin').hidden=complete;$('wheelSpin').disabled=wheelBusy;$('wheelRestart').hidden=!complete;$('wheelClose').textContent=complete?'К игре ▶':'Пропустить'}
-function wheelNew(){wheelToken++;clearTimeout(wheelStartTimer);clearTimeout(wheelFinishTimer);wheelBusy=false;wheelChosen=[];wheelRemaining=activePlayerIndices();wheelResetAngle();wheelDraw(wheelRemaining);wheelList(false);$('wheelStatus').textContent='Крутите колесо — оно выбирает участников по одному.';$('wheelSpin').focus()}
+function wheelNew(){wheelSoundCancel();wheelToken++;clearTimeout(wheelStartTimer);clearTimeout(wheelFinishTimer);wheelBusy=false;wheelChosen=[];wheelRemaining=activePlayerIndices();wheelResetAngle();wheelDraw(wheelRemaining);wheelList(false);$('wheelStatus').textContent='Крутите колесо — оно выбирает участников по одному.';$('wheelSpin').focus()}
 function wheelOpen(){show('wheelModal');if(orderValid()){wheelChosen=state.answerOrder.slice();wheelRemaining=[];wheelBusy=false;wheelResetAngle();wheelDraw(wheelChosen);wheelList(false);$('wheelStatus').textContent='Очередь сохранена. Можно определить её заново.';$('wheelClose').focus()}else wheelNew()}
-function wheelClose(){wheelToken++;clearTimeout(wheelStartTimer);clearTimeout(wheelFinishTimer);wheelBusy=false;show('wheelModal',false);try{sessionStorage.setItem('family-wheel-seen-2027','1')}catch(e){};let first=$('board').querySelector('button:not(:disabled)');if(first)first.focus();else $('wheelOpen').focus()}
+function wheelClose(){wheelSoundCancel();wheelToken++;clearTimeout(wheelStartTimer);clearTimeout(wheelFinishTimer);wheelBusy=false;show('wheelModal',false);try{sessionStorage.setItem('family-wheel-seen-2027','1')}catch(e){};let first=$('board').querySelector('button:not(:disabled)');if(first)first.focus();else $('wheelOpen').focus()}
 function wheelRandom(n){try{if(window.crypto&&window.crypto.getRandomValues){let a=new Uint32Array(1),limit=4294967296-(4294967296%n);do{window.crypto.getRandomValues(a)}while(a[0]>=limit);return a[0]%n}}catch(e){}return Math.floor(Math.random()*n)}
 function wheelSpin(){
- if(wheelBusy||!wheelRemaining.length)return;wheelBusy=true;let token=++wheelToken,n=wheelRemaining.length,i=wheelRandom(n),id=wheelRemaining[i],deg=360/n,angle=360*4+(360-i*deg)%360;
+ if(wheelBusy||!wheelRemaining.length)return;wheelSoundStart();wheelBusy=true;let token=++wheelToken,n=wheelRemaining.length,i=wheelRandom(n),id=wheelRemaining[i],deg=360/n,angle=360*4+(360-i*deg)%360;
  wheelResetAngle();wheelDraw(wheelRemaining);wheelList(false);$('wheelStatus').textContent='Колесо выбирает участника…';let c=$('wheelCanvas');
  wheelStartTimer=setTimeout(()=>{if(token!==wheelToken)return;c.style.transition='transform 2.45s cubic-bezier(.15,.80,.15,1)';c.style.transform='rotate('+angle+'deg)'},30);
  wheelFinishTimer=setTimeout(()=>{if(token!==wheelToken)return;wheelBusy=false;wheelChosen.push(id);wheelRemaining.splice(i,1);wheelList(true);if(wheelRemaining.length){$('wheelStatus').textContent=state.names[id]+' — место '+wheelChosen.length+'. Крутите дальше.';$('wheelSpin').focus()}else{state.answerOrder=wheelChosen.slice();state.orderStart=state.used.length;save();renderOrder();$('wheelStatus').textContent='Очередь определена! Начинает '+state.names[wheelChosen[0]]+'.';$('wheelClose').focus()}},2520)
@@ -336,4 +362,9 @@ document.addEventListener('keydown',function(e){
   var v=Math.abs(primary)+Math.abs(side)*4;if(v<score){score=v;best=b}});
   if(best){best.focus();e.preventDefault()}
 });
+
+(function(){
+ function makeSnow(root,count){let layer=document.createElement('div');layer.className='snowLayer';layer.setAttribute('aria-hidden','true');for(let i=0;i<count;i++){let f=document.createElement('span'),size=5+Math.random()*12,duration=12+Math.random()*15;f.className='snowFlake';f.textContent=i%3===0?'❄':'•';f.style.setProperty('--left',Math.random()*100+'%');f.style.setProperty('--size',size+'px');f.style.setProperty('--opacity',String(.18+Math.random()*.38));f.style.setProperty('--duration',duration+'s');f.style.setProperty('--delay',-Math.random()*duration+'s');f.style.setProperty('--drift',(Math.random()*100-50)+'px');layer.appendChild(f)}root.insertBefore(layer,root.firstChild)}
+ makeSnow(document.body,44);document.querySelectorAll('.modal').forEach(m=>makeSnow(m,27));
+})();
 </script></body></html>
