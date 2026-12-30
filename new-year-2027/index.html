@@ -114,6 +114,17 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 .finaleCard .finaleWinners.single .finalePhotoFrame{height:clamp(160px,35vh,370px)}
 .finaleCard .finaleMini{height:clamp(44px,10.5vh,105px)}
 @media(max-width:650px){.finaleCard .ranking{grid-template-columns:1fr}.finaleCard .finaleMini{height:68px}}
+
+/* Playlist controls stay inside the question so the timer can continue. */
+.questionMusicBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:15px 0 0;padding:9px 10px;background:#10292e;border:1px solid #49615d;border-radius:12px}
+.questionMusicBar button{font-size:clamp(12px,.95vw,18px);padding:.43rem .75rem;white-space:nowrap}
+.questionMusicInfo{flex:1 1 190px;min-width:0;display:grid;gap:2px;padding:0 6px}
+.questionMusicInfo small{font-size:clamp(10px,.72vw,14px);color:var(--mint);letter-spacing:.08em;text-transform:uppercase;font-weight:650}
+.questionMusicInfo strong{font-size:clamp(13px,1.05vw,19px);font-weight:550;overflow-wrap:anywhere;color:var(--cream)}
+.questionSongList{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-height:min(28vh,245px);overflow:auto;padding:8px;margin:6px 0 0;background:#11262d;border:1px solid var(--line);border-radius:11px}
+.questionSongList button{text-align:left;font-size:clamp(11px,.9vw,16px);padding:.45rem .7rem;min-width:0;overflow-wrap:anywhere}
+.questionSongList button.active{border-color:var(--gold);color:var(--gold);background:#394638}
+@media(max-width:650px){.questionSongList{grid-template-columns:repeat(2,minmax(0,1fr))}.questionMusicInfo{flex-basis:100%;order:-1}}
 </style></head>
 <body><main class="wrap">
 <header><div class="brand"><div class="star" aria-hidden="true">✦</div><div><div class="eyebrow">Семейный квиз · 1 января 2027</div><h1>Новогодний переполох</h1></div></div><div class="tools"><button id="musicToggle" aria-pressed="false">♫ Музыка: выкл.</button><button id="playlistOpen">♫ Плейлист</button><button id="karaokeOpen">🎤 Караоке</button><button id="fullscreen">⛶ На весь экран</button><button id="settings">⚙ Игроки</button><button id="horoOpen">✦ Гороскоп</button><button id="wheelOpen">◉ Очередь</button><button id="finish">Итоги</button></div></header>
@@ -126,6 +137,7 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 <section class="modal horoModal" id="horoModal" hidden><div class="horoCard" role="dialog" aria-modal="true" aria-labelledby="horoWho"><div class="horoTop"><span>✦ Семейный гороскоп 2027</span><strong id="horoCount">1 / 5</strong></div><div class="horoBody" id="horoBody" aria-live="polite"><div class="horoSign"><span class="horoGlyph" id="horoGlyph" aria-hidden="true"></span><span id="horoSign"></span></div><h2 class="horoWho" id="horoWho"></h2><p class="horoHeading" id="horoHeading"></p><p class="horoForecast" id="horoForecast"></p><p class="horoLuck" id="horoLuck"></p></div><div class="horoProgress" id="horoProgress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div><div class="horoControls"><button id="horoPrev">◀ Назад</button><button id="horoPause">Ⅱ Пауза</button><button id="horoNext" class="primary">Дальше ▶</button><button id="horoSkip" class="ghost">Пропустить</button></div><p class="horoNote">Солнечный гороскоп по транзитам планет · символическая интерпретация, не научный прогноз</p></div></section><section class="modal wheelModal" id="wheelModal" hidden><div class="wheelCard" role="dialog" aria-modal="true" aria-labelledby="wheelTitle"><div class="wheelHeader"><div><div class="eyebrow">Перед началом игры</div><h2 id="wheelTitle">Колесо очерёдности</h2></div><button id="wheelClose">Пропустить</button></div><div class="wheelContent"><div class="wheelDisc"><div class="wheelPointer" aria-hidden="true"></div><canvas id="wheelCanvas" width="600" height="600" aria-label="Колесо выбора участника"></canvas></div><div class="wheelResult"><h3>Порядок ответов</h3><ol class="wheelOrder" id="wheelOrder" aria-live="polite"></ol><p class="wheelStatus" id="wheelStatus" role="status">Крутите колесо — оно определит, кто начинает.</p></div></div><div class="wheelControls"><button class="primary" id="wheelSpin">Крутить колесо</button><button id="wheelRestart" hidden>Определить заново</button></div></div></section><section class="modal" id="questionModal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="questionText"><div class="questionbar"><div><div id="qcat" class="eyebrow"></div><h2 id="qvalue"></h2><p id="turnQuestion" class="turnQuestion" hidden></p></div><div class="timer" id="timer">00:45</div></div><div class="qtext" id="questionText"></div>
 <div class="answer" id="answer" hidden><h3 id="answerTitle"></h3><p id="explain"></p><a id="source" href="#" target="_blank" rel="noopener noreferrer" hidden style="display:inline-block;margin-top:8px;color:var(--mint);font-size:.65em">Источник факта ↗</a></div>
 <div class="actions"><button id="timerToggle">▶ Таймер</button><button id="clockSoundToggle" aria-pressed="true" class="ghost">Звук таймера: вкл.</button><button id="reveal" class="primary">Показать ответ</button><span class="spacer"></span><button id="musicQuestion" class="ghost" aria-pressed="false">♫ Музыка: выкл.</button><button id="back" class="ghost">К полю</button></div>
+<div class="questionMusicBar" aria-label="Музыка во время вопроса"><button id="qSongPrev" aria-label="Предыдущая песня">◀ Пред.</button><div class="questionMusicInfo"><small>Плейлист</small><strong id="qSongStatus" role="status">Фоновая мелодия</strong></div><button id="qSongNext" aria-label="Следующая песня">След. ▶</button><button id="qSongPicker" aria-expanded="false" aria-controls="qSongList">Выбрать песню</button></div><div class="questionSongList" id="qSongList" aria-label="Песни плейлиста" hidden></div>
 <div id="award" class="award" hidden></div></div></section>
 <section class="modal" id="settingsModal" hidden><div class="card settings" role="dialog" aria-modal="true"><div class="eyebrow">Настройка игры</div><h2>Кто играет?</h2><p>Оставьте имена родных или впишите названия команд. Пустое поле убирает игрока.</p><div class="inputs" id="nameInputs"></div><label>Время на вопрос<select id="duration"><option value="30">30 секунд</option><option value="45">45 секунд</option><option value="60">60 секунд</option><option value="90">90 секунд</option></select></label><div class="actions" style="margin-top:20px"><button class="primary" id="saveSettings">Сохранить</button><button id="cancelSettings">Отмена</button></div></div></section>
 <section class="modal" id="finishModal" hidden><div class="card finaleCard" id="finaleCard" role="dialog" aria-modal="true" aria-label="Итоги игры"><div id="finaleIntro" class="finaleIntro" hidden><div class="finaleIntroOrbit" id="finaleIntroOrbit" aria-hidden="true"></div><div class="finaleIntroCenter" role="status"><div class="eyebrow">Золотая мандаринка</div><h2>Кто же победил?</h2><p>Момент истины…</p><div class="finaleIntroProgress" aria-hidden="true"></div></div><div class="finaleBurst" id="finaleBurst" aria-hidden="true"></div><button class="finaleSkip" id="finaleSkip">Показать результат ▶</button></div><div id="finaleConfetti" class="finaleConfetti" aria-hidden="true"></div><div id="finaleResult" hidden><div class="eyebrow">Новогодний переполох · 2027</div><h2 class="finaleTitle" id="finaleTitle">Итоги игры</h2><div class="finaleAround" id="finaleAround"><div class="finalePhotoRail" id="finaleRailLeft" aria-hidden="true"></div><div id="finaleWinners" class="finaleWinners" aria-live="polite"></div><div class="finalePhotoRail" id="finaleRailRight" aria-hidden="true"></div></div><div class="ranking" id="ranking"></div><div class="actions"><button class="primary" id="closeFinish">Назад к игре</button><button id="restart">Новая игра</button></div></div></div></section>
@@ -184,7 +196,7 @@ $('clockSoundToggle').onclick=()=>{clockEnabled=!clockEnabled;try{localStorage.s
 drawClockButton();
 function stop(){if(interval){clearInterval(interval);interval=null}}
 function drawTimer(){ $('timer').textContent='00:'.concat(String(remaining).padStart(2,'0')); if(remaining>=60)$('timer').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');$('timer').classList.toggle('urgent',remaining<=10)}
-function openQ(i,j){selected={i,j,id:i+'-'+j,points:(j+1)*100};revealed=false;stop();remaining=state.duration;drawTimer();$('qcat').textContent=C[i].title;$('qvalue').textContent=selected.points+' баллов';const activeTurn=answerTurn();$('turnQuestion').hidden=activeTurn===null;$('turnQuestion').textContent=activeTurn===null?'':'Отвечает: '+state.names[activeTurn];$('questionText').textContent=C[i].q[j][0];$('answerTitle').textContent=C[i].q[j][1];$('explain').textContent=C[i].q[j][2];let src=C[i].q[j][3];show('source',!!src);$('source').href=src||'#';show('answer',false);show('award',false);$('reveal').disabled=false;$('timerToggle').disabled=false;$('timerToggle').textContent='▶ Таймер';show('questionModal');$('timerToggle').focus()}
+function openQ(i,j){$('qSongList').hidden=true;$('qSongPicker').setAttribute('aria-expanded','false');selected={i,j,id:i+'-'+j,points:(j+1)*100};revealed=false;stop();remaining=state.duration;drawTimer();$('qcat').textContent=C[i].title;$('qvalue').textContent=selected.points+' баллов';const activeTurn=answerTurn();$('turnQuestion').hidden=activeTurn===null;$('turnQuestion').textContent=activeTurn===null?'':'Отвечает: '+state.names[activeTurn];$('questionText').textContent=C[i].q[j][0];$('answerTitle').textContent=C[i].q[j][1];$('explain').textContent=C[i].q[j][2];let src=C[i].q[j][3];show('source',!!src);$('source').href=src||'#';show('answer',false);show('award',false);$('reveal').disabled=false;$('timerToggle').disabled=false;$('timerToggle').textContent='▶ Таймер';show('questionModal');$('timerToggle').focus()}
 $('timerToggle').onclick=()=>{if(interval){stop();$('timerToggle').textContent='▶ Продолжить'}else if(remaining>0){$('timerToggle').textContent='Ⅱ Пауза';interval=setInterval(()=>{remaining--;drawTimer();if(remaining<=0){stop();clockBell();$('timerToggle').textContent='Время вышло';$('timerToggle').disabled=true}else clockSound()},1000);prepareClock()}};
 function reveal(){if(!selected||revealed)return;revealed=true;stop();$('timerToggle').disabled=true;$('reveal').disabled=true;show('answer');let a=$('award');a.replaceChildren();let msg=document.createElement('p');msg.textContent='Кому начислить '+selected.points+' баллов?';a.append(msg);state.names.forEach((name,i)=>{if(name)a.append(button(name,()=>mark(i),'primary'))});a.append(button('Никому',()=>mark(-1)));show('award');}
 $('reveal').onclick=reveal;function closeQ(){stop();show('questionModal',false);selected=null;revealed=false}
@@ -378,31 +390,52 @@ function familyDecrypt(key,bytes){
     var req=readAudio(i).then(function(bytes){return decryptAudio(bytes,k)}).then(function(decoded){files[i]=URL.createObjectURL(new Blob([decoded],{type:'audio/mpeg'}));delete pending[i];return files[i]},function(err){delete pending[i];throw err});
     pending[i]=req;return req;
   }
-  function unlock(raw){
+  function unlock(raw,onReady,quiet){
     var code=String(raw||'').trim().toUpperCase().replace(/\s/g,'');
-    if(accessKey){status.textContent='Песни уже открыты. Нажмите ▶ Играть.';return;}
+    if(accessKey){status.textContent='Песни уже открыты. Нажмите ▶ Играть.';if(typeof onReady==='function')onReady();return;}
     if(accessBusy){status.textContent='Открываю первую песню… подождите немного.';return;}
-    if(!/^[A-Z2-9]{20}$/.test(code)){status.textContent='Введите все 20 символов семейного кода.';keyInput.focus();return;}
-    accessBusy=true;unlockBtn.textContent='Открываю…';status.textContent='Загружаю первую песню…';
+    if(!/^[A-Z2-9]{20}$/.test(code)){status.textContent='Введите все 20 символов семейного кода.';if(!quiet)keyInput.focus();return;}
+    accessBusy=true;unlockBtn.textContent='Открываю…';status.textContent='Загружаю первую песню…';updateQuestionMusic();
     var k=familyKey(code);
-    loadEncrypted(0,k).then(function(){accessKey=k;loadFamilyPhotos(code);loadWinnerPhotos(code);try{localStorage.setItem('new-year-family-code',code)}catch(e){};unlockRow.hidden=true;status.textContent='Все 16 песен открыты. Нажмите ▶ Играть.';draw();playBtn.focus();loadEncrypted(1,k).catch(function(){})}).catch(function(){status.textContent='Не удалось открыть песни. Проверьте код или интернет и нажмите ещё раз.';try{localStorage.removeItem('new-year-family-code')}catch(e){}}).then(function(){accessBusy=false;unlockBtn.textContent='Открыть песни'});
+    loadEncrypted(0,k).then(function(){accessKey=k;loadFamilyPhotos(code);loadWinnerPhotos(code);try{localStorage.setItem('new-year-family-code',code)}catch(e){};unlockRow.hidden=true;status.textContent='Все 16 песен открыты. Нажмите ▶ Играть.';draw();if(!quiet)playBtn.focus();if(typeof onReady==='function')onReady();loadEncrypted(1,k).catch(function(){})}).catch(function(){status.textContent='Не удалось открыть песни. Проверьте код или интернет и нажмите ещё раз.';if(quiet)qMusicError='Не удалось открыть песни. Повторите попытку.';try{localStorage.removeItem('new-year-family-code')}catch(e){}}).then(function(){accessBusy=false;unlockBtn.textContent='Открыть песни';updateQuestionMusic()});
   }
   unlockBtn.onclick=function(){unlock(keyInput.value)};
   keyInput.addEventListener('keydown',function(e){if(e.key==='Enter'||e.keyCode===13){e.preventDefault();unlock(keyInput.value)}});
   var initialCode='';try{initialCode=location.hash.indexOf('#music=')===0?decodeURIComponent(location.hash.slice(7)):(localStorage.getItem('new-year-family-code')||'')}catch(e){}
   if(initialCode)keyInput.value=initialCode;
-  function playAudio(){try{var p=bg.play();if(p&&typeof p.catch==='function')p.catch(function(){status.textContent='Не удалось воспроизвести файл. Проверьте формат и настройки звука.';update()})}catch(e){status.textContent='Не удалось воспроизвести файл.'}}
-  function useTrack(i){if(!files[i]&&!accessKey)return;var token=++playRequest;function start(){if(token!==playRequest)return;current=i;bg.loop=false;bg.src=files[i];status.textContent='Сейчас: '+label(i);playAudio();draw();karaokeSongChanged(i);if(accessKey)loadEncrypted((i+1)%tracks.length,accessKey).catch(function(){})}
-  if(files[i]){start();return}status.textContent='Загружаю: '+label(i);loadEncrypted(i,accessKey).then(start,function(){if(token===playRequest)status.textContent='Песня не загрузилась. Выберите её ещё раз.'})}
-  function step(dir){for(var n=1;n<=tracks.length;n++){var i=(current+(dir*n)+tracks.length*2)%tracks.length;if(files[i]||accessKey){useTrack(i);return}}status.textContent='Сначала подключите хотя бы один аудиофайл.'}
-  function update(){playBtn.textContent=bg.paused?'▶ Играть':'Ⅱ Пауза';if(typeof refreshKaraoke==='function')refreshKaraoke()}
+  function playAudio(){try{var p=bg.play();if(p&&typeof p.catch==='function')p.catch(function(){status.textContent='Не удалось воспроизвести файл. Проверьте формат и настройки звука.';if(!$('questionModal').hidden){qMusicError='Нажмите «Музыка», чтобы запустить выбранную песню';}update()})}catch(e){status.textContent='Не удалось воспроизвести файл.'}}
+
+  var requestedTrack=-1,qMusicError='';
+  function updateQuestionMusic(){
+    var info=$('qSongStatus');if(!info)return;
+    info.textContent=qMusicError||(requestedTrack>=0?'Загрузка: '+label(requestedTrack):accessBusy?'Открываем плейлист…':current>=0?(bg.paused?'Пауза · ':'')+label(current):bg.paused?'Выберите песню':'Фоновая мелодия');
+    $('qSongPrev').disabled=accessBusy;$('qSongNext').disabled=accessBusy;$('qSongPicker').disabled=accessBusy;
+    $('qSongList').querySelectorAll('button').forEach(function(b){var i=Number(b.dataset.song);b.classList.toggle('active',i===current);b.disabled=accessBusy});
+  }
+  function useTrack(i){if(!files[i]&&!accessKey)return;var token=++playRequest;requestedTrack=i;qMusicError='';updateQuestionMusic();
+    function start(){if(token!==playRequest)return;requestedTrack=-1;current=i;bg.loop=false;bg.src=files[i];status.textContent='Сейчас: '+label(i);playAudio();draw();karaokeSongChanged(i);if(accessKey)loadEncrypted((i+1)%tracks.length,accessKey).catch(function(){})}
+    if(files[i]){start();return}status.textContent='Загружаю: '+label(i);loadEncrypted(i,accessKey).then(start,function(){if(token===playRequest){requestedTrack=-1;status.textContent='Песня не загрузилась. Выберите её ещё раз.';qMusicError='Песня не загрузилась. Попробуйте ещё раз.';updateQuestionMusic()}})
+  }
+  function step(dir){var from=requestedTrack>=0?requestedTrack:current; if(from<0)from=dir>0?-1:0;for(var n=1;n<=tracks.length;n++){var i=(from+(dir*n)+tracks.length*2)%tracks.length;if(files[i]||accessKey){useTrack(i);return}}status.textContent='Сначала подключите хотя бы один аудиофайл.'}
+  function questionSong(action,i){
+    qMusicError='';
+    function run(){if(action==='step')step(i);else useTrack(i)}
+    if(accessKey||(action==='step'&&Object.keys(files).length)||(action==='pick'&&files[i])){run();return}
+    var code=String(keyInput.value||initialCode||'').trim().toUpperCase().replace(/\s/g,'');
+    if(!/^[A-Z2-9]{20}$/.test(code)){qMusicError='Сначала откройте песни в основном плейлисте';updateQuestionMusic();return}
+    unlock(code,run,true);
+  }
+  $('qSongPrev').onclick=function(){questionSong('step',-1)};
+  $('qSongNext').onclick=function(){questionSong('step',1)};
+  $('qSongPicker').onclick=function(){var list=$('qSongList'),opening=list.hidden;list.hidden=!opening;$('qSongPicker').setAttribute('aria-expanded',String(opening));if(opening){list.replaceChildren();tracks.forEach(function(t,i){var b=button(t[1]+' · '+t[0],function(){list.hidden=true;$('qSongPicker').setAttribute('aria-expanded','false');$('qSongPicker').focus();questionSong('pick',i)});b.dataset.song=i;list.append(b)});updateQuestionMusic();var first=list.querySelector('button.active')||list.querySelector('button');if(first)first.focus()}};
+  function update(){playBtn.textContent=bg.paused?'▶ Играть':'Ⅱ Пауза';updateQuestionMusic();if(typeof refreshKaraoke==='function')refreshKaraoke()}
   function draw(){list.replaceChildren();tracks.forEach(function(t,i){var row=document.createElement('div');row.className='playlistTrack'+(files[i]?' attached':'')+(i===current?' active':'');var info=document.createElement('div');info.className='trackInfo';var title=document.createElement('strong');title.textContent=(i+1)+'. '+t[1];var who=document.createElement('small');who.textContent=t[0];info.append(title,who);var play=button('▶',function(){useTrack(i)});play.setAttribute('aria-label','Воспроизвести '+t[1]);play.disabled=!files[i]&&!accessKey;var add=button(files[i]?'Заменить файл':'Выбрать файл',function(){selecting=i;picker.click()});add.setAttribute('aria-label','Выбрать файл для '+t[1]);row.append(info,play,add);list.append(row)});update()}
   picker.addEventListener('change',function(){if(selecting<0||!picker.files.length)return;if(files[selecting])URL.revokeObjectURL(files[selecting]);files[selecting]=URL.createObjectURL(picker.files[0]);status.textContent='Подключено: '+label(selecting);picker.value='';draw()});
   document.getElementById('playlistOpen').onclick=function(){document.getElementById('playlistModal').hidden=false;draw();if(accessKey){playBtn.focus()}else if(initialCode){unlock(keyInput.value);unlockBtn.focus()}else{unlockBtn.focus()}};
   document.getElementById('playlistClose').onclick=function(){document.getElementById('playlistModal').hidden=true;document.getElementById('playlistOpen').focus()};
   playBtn.onclick=function(){if(!bg.paused){bg.pause();return;}if(current>=0&&files[current]){playAudio();return;}if(accessKey||Object.keys(files).length){step(1)}else{status.textContent='Сначала подключите файлы песен.'}};
   document.getElementById('playPrev').onclick=function(){step(-1)};document.getElementById('playNext').onclick=function(){step(1)};
-  document.getElementById('playlistBackground').onclick=function(){playRequest++;current=-1;bg.loop=true;bg.src='background.mp3';status.textContent='Сейчас: оригинальная фоновая мелодия';playAudio();draw()};
+  document.getElementById('playlistBackground').onclick=function(){playRequest++;requestedTrack=-1;qMusicError='';current=-1;bg.loop=true;bg.src='background.mp3';status.textContent='Сейчас: оригинальная фоновая мелодия';playAudio();draw()};
   document.getElementById('playlistVolume').oninput=function(){bg.volume=Number(this.value)/100};
   
   var kModal=$('karaokeModal'),kTrack=$('karaokeTrack'),kEdit=$('karaokeEditor'),kText=$('karaokeText'),kOrigin=false,kSelected=0,kLine=0,kTexts={},kReady=false,kPrefs={};
@@ -492,7 +525,7 @@ function familyDecrypt(key,bytes){
   loadWinnerPhotos(initialCode);
   loadFamilyPhotos(initialCode);
   kReady=true;
-bg.addEventListener('play',update);bg.addEventListener('pause',update);bg.addEventListener('ended',function(){if(current>=0)step(1)});draw();
+bg.addEventListener('play',function(){qMusicError='';update()});bg.addEventListener('pause',update);bg.addEventListener('ended',function(){if(current>=0)step(1)});draw();
 })();
 document.addEventListener('keydown',function(e){
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].indexOf(e.key)<0)return;if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&e.target.id!=='playlistKey')return;
