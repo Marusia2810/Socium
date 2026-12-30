@@ -103,6 +103,17 @@ button,input,select{font:inherit}button{cursor:pointer;color:var(--cream);backgr
 @keyframes finaleMiniEnter{from{opacity:0;transform:translateY(-21px) scale(1.45) rotate(0)}to{opacity:1;transform:translateY(0) scale(1) rotate(var(--tilt,0deg))}}
 @media(max-width:650px){.finaleAround{grid-template-columns:1fr;gap:10px}.finaleAround .finaleWinners{grid-row:1}.finalePhotoRail{flex-direction:row;gap:8px}.finaleMini{flex:1;max-width:100px;height:68px}.finaleRing{--r:clamp(72px,31vw,150px)}.finaleRing.inner{--r:clamp(40px,17vw,80px)}.finaleIntroCenter h2{font-size:26px}}
 @media(prefers-reduced-motion:reduce){.finaleRing,.orbitPhoto,.orbitFrame,.finaleIntroCenter,.finaleBurstGlow,.finaleBurst i,.finaleMini{animation:none}.finaleIntroOrbit,.finaleBurst{display:none}.finaleIntroProgress:after{animation:none}}
+
+/* Keep the prize screen fully visible on a television. */
+.finaleCard{overflow-x:hidden}.finaleCard .ranking{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;max-width:1000px;margin:12px auto 16px}
+.finaleCard .rankrow{margin:0;padding:8px 14px;min-height:0;font-size:clamp(14px,1.3vw,24px)}
+.finaleCard .finalePhotoFrame{position:relative;display:block}
+.finaleCard .finalePhotoFrame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.finaleCard .finalePhotoFrame .finalePlaceholder{height:100%}
+.finaleCard .finaleTitle{font-size:clamp(28px,4vw,60px);margin:.12em 0 .25em}
+.finaleCard .finaleWinners.single .finalePhotoFrame{height:clamp(160px,35vh,370px)}
+.finaleCard .finaleMini{height:clamp(44px,10.5vh,105px)}
+@media(max-width:650px){.finaleCard .ranking{grid-template-columns:1fr}.finaleCard .finaleMini{height:68px}}
 </style></head>
 <body><main class="wrap">
 <header><div class="brand"><div class="star" aria-hidden="true">✦</div><div><div class="eyebrow">Семейный квиз · 1 января 2027</div><h1>Новогодний переполох</h1></div></div><div class="tools"><button id="musicToggle" aria-pressed="false">♫ Музыка: выкл.</button><button id="playlistOpen">♫ Плейлист</button><button id="karaokeOpen">🎤 Караоке</button><button id="fullscreen">⛶ На весь экран</button><button id="settings">⚙ Игроки</button><button id="horoOpen">✦ Гороскоп</button><button id="wheelOpen">◉ Очередь</button><button id="finish">Итоги</button></div></header>
@@ -227,7 +238,7 @@ function revealFinale(){
  clearTimeout(finaleTimer);finaleTimer=null;finaleRunning=false;if($('finishModal').hidden)return;
  $('finaleIntro').hidden=true;$('finaleCard').classList.remove('is-intro');$('finaleResult').hidden=false;
  $('finaleIntroOrbit').replaceChildren();$('finaleBurst').replaceChildren();
- renderFinaleWinners();renderSurroundPhotos();if(finaleLeaders.length)finaleConfetti();else $('finaleConfetti').replaceChildren();$('closeFinish').focus()
+ renderFinaleWinners();renderSurroundPhotos();if(finaleLeaders.length)finaleConfetti();else $('finaleConfetti').replaceChildren();try{$('closeFinish').focus({preventScroll:true})}catch(e){$('closeFinish').focus()}$('finaleCard').scrollTop=0
 }
 function closeFinale(){clearTimeout(finaleTimer);finaleTimer=null;finaleRunning=false;show('finishModal',false);$('finaleIntroOrbit').replaceChildren();$('finaleBurst').replaceChildren();$('finaleConfetti').replaceChildren();$('finish').focus()}
 function finish(){
