@@ -45,7 +45,7 @@
     return value;
   }
   function snapshot(){return normalizeState({prefs,session,history,prefsAt,sessionAt})}
-  function install(value){({prefs,session,history,prefsAt,sessionAt}=normalizeState(value))}
+  function install(value){({prefs,session,history,prefsAt,sessionAt}=normalizeState(value));if(scopeReady())window.SOCIUM_VOSHIKI?.award('yesno',Object.entries(history).filter(([id,v])=>v.a===byId.get(id)?.a).map(([id])=>id))}
   function progressRank(s){return s?s.pos*2+(typeof s.answers[s.deck[s.pos]]==='boolean'?1:0):-1}
   function merge(local,remote){
     const a=normalizeState(local),b=normalizeState(remote);
@@ -202,7 +202,7 @@
   function answer(value){
     if(!scopeReady()||!session||session.pos===session.deck.length)return;
     const id=session.deck[session.pos];if(typeof session.answers[id]==='boolean')return;
-    session.answers[id]=value;history[id]={a:value,t:Math.max(Date.now(),(history[id]?.t||0)+1)};save('session');updateStage();updatePool();updateCumulative();
+    session.answers[id]=value;history[id]={a:value,t:Math.max(Date.now(),(history[id]?.t||0)+1)};if(value===byId.get(id)?.a)window.SOCIUM_VOSHIKI?.award('yesno',[id]);save('session');updateStage();updatePool();updateCumulative();
     document.querySelector('#yn-stage [data-yn-action="next"]')?.focus({preventScroll:true});
   }
   function next(){
