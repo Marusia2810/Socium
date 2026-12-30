@@ -41,6 +41,7 @@
     const next=scopeFor(account);
     if(next===scope)return;
     scope=next;states.clear();saveErrors.clear();
+    backfillVoshiki();
     root.querySelectorAll('.ticket-mini-quiz').forEach(section=>render(section,section.dataset.quizTicket));
   }
   window.SOCIUM_TICKET_QUIZ_PROGRESS={setAccount};
@@ -50,6 +51,15 @@
     if(!states.has(id))states.set(id,readAttempt(id));
     return states.get(id);
   };
+  function creditVoshiki(id,state){
+    if(!state.checked)return;
+    const items=SOCIUM_TICKET_QUIZZES[id].flatMap((q,i)=>state.answers[i]===q.a?[id+':'+i]:[]);
+    window.SOCIUM_VOSHIKI?.award('quiz',items);
+  }
+  function backfillVoshiki(){
+    if(!scope?.startsWith('member:'))return;
+    for(const id of Object.keys(SOCIUM_TICKET_QUIZZES))creditVoshiki(id,stateFor(id));
+  }
   function render(section,id,focusResult=false){
     const questions=SOCIUM_TICKET_QUIZZES[id];
     if(!questions)return;
@@ -107,6 +117,7 @@
     if(SOCIUM_TICKET_QUIZZES[id].some((q,i)=>!Number.isInteger(state.answers[i])))return;
     state.checked=true;
     saveAttempt(id,state);
+    creditVoshiki(id,state);
     render(section,id,true);
   });
   root.addEventListener('click',event=>{
@@ -131,4 +142,5 @@
   // Exclude the quizzes from search and glossary, which continue to use original ticketData.
   new MutationObserver(mountOpen).observe(root,{childList:true});
   mountOpen();
+  backfillVoshiki();
 })();
