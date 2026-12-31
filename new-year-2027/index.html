@@ -1024,7 +1024,7 @@ function familyDecrypt(key,bytes){
   }
   greetOptions.forEach(function(row,i){$(row[0]).onclick=function(){greetChoose(i)}});
   function greetChunk(i,key){return new Promise(function(resolve,reject){
-    var x=new XMLHttpRequest(),n=('00'+i).slice(-3);x.open('GET','family-greetings-v1/'+n+'.bin',true);x.responseType='arraybuffer';x.timeout=45000;
+    var x=new XMLHttpRequest(),n=('00'+i).slice(-3);x.open('GET','family-greetings-v2/'+n+'.bin',true);x.responseType='arraybuffer';x.timeout=45000;
     x.onload=function(){if(x.status>=200&&x.status<300&&x.response)resolve(new Uint8Array(x.response));else reject(Error('connection'))};
     x.onerror=x.ontimeout=function(){reject(Error('connection'))};x.send()
   }).then(function(bytes){return decryptAudio(bytes,key)}).then(function(buf){return buf instanceof Uint8Array?buf:new Uint8Array(buf)})}
