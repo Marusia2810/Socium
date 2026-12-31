@@ -1013,8 +1013,8 @@ function familyDecrypt(key,bytes){
   filmVideo.addEventListener('error',function(){if(!filmURL)return;filmMessage('Браузер не смог открыть видео. Попробуйте загрузить его повторно.');filmControls(false);$('filmRetry').hidden=false;try{URL.revokeObjectURL(filmURL)}catch(e){}filmURL='';filmCode=''});
 
   // Fictional congratulation videos: protected asset, shared playlist code.
-  var greetURL='',greetCode='',greetLoading=false,greetEpoch=0,greetWasMusic=false,greetVideo=$('greetVideo'),greetStatus=$('greetStatus'),greetStart=0,greetEnd=96,greetChoice=0,greetReady=false,greetFinished=false;
-  var greetOptions=[['greetAll',0,96],['greetOlga',0,24],['greetAlex',24,48],['greetGen',48,72],['greetGal',72,96]];
+  var greetURL='',greetCode='',greetLoading=false,greetEpoch=0,greetWasMusic=false,greetVideo=$('greetVideo'),greetStatus=$('greetStatus'),greetStart=0,greetEnd=100,greetChoice=0,greetReady=false,greetFinished=false;
+  var greetOptions=[['greetAll',0,100],['greetOlga',0,25],['greetAlex',25,50],['greetGen',50,75],['greetGal',75,100]];
   function greetButtons(ready){greetReady=ready;$('greetPlay').disabled=!ready;$('greetRestart').disabled=!ready;$('greetFull').disabled=!ready}
   function greetMsg(str){greetStatus.hidden=false;greetStatus.textContent=str}
   function greetSeek(t){try{if(greetVideo.readyState>0)greetVideo.currentTime=t}catch(e){}}
@@ -1024,7 +1024,7 @@ function familyDecrypt(key,bytes){
   }
   greetOptions.forEach(function(row,i){$(row[0]).onclick=function(){greetChoose(i)}});
   function greetChunk(i,key){return new Promise(function(resolve,reject){
-    var x=new XMLHttpRequest(),n=('00'+i).slice(-3);x.open('GET','family-greetings-v2/'+n+'.bin',true);x.responseType='arraybuffer';x.timeout=45000;
+    var x=new XMLHttpRequest(),n=('00'+i).slice(-3);x.open('GET','family-greetings-v3/'+n+'.bin',true);x.responseType='arraybuffer';x.timeout=45000;
     x.onload=function(){if(x.status>=200&&x.status<300&&x.response)resolve(new Uint8Array(x.response));else reject(Error('connection'))};
     x.onerror=x.ontimeout=function(){reject(Error('connection'))};x.send()
   }).then(function(bytes){return decryptAudio(bytes,key)}).then(function(buf){return buf instanceof Uint8Array?buf:new Uint8Array(buf)})}
