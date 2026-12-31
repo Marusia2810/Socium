@@ -377,11 +377,11 @@ function wheelClose(){wheelSoundCancel();wheelToken++;clearTimeout(wheelStartTim
 
 /* Original character animation for the quiz turn handoff. */
 const TURN_CHARACTERS=[{title:'Дед Мороз',kind:'frost',pitch:.72,rate:.86},{title:'Снегурочка',kind:'maiden',pitch:1.24,rate:.98},{title:'Северный олень',kind:'deer',pitch:1.02,rate:1.04},{title:'Бритни',kind:'cat',pitch:1.45,rate:1.02},{title:'Снеговик',kind:'snow',pitch:1.14,rate:.92}];
-let turnBag=[],turnLastCharacter=-1,turnAnim=null,turnCloseTimer=null,turnVoiceTimer=null,turnSpeech=null,turnTalking=false,turnEpoch=0;
+let turnBag=[],turnLastCharacter=-1,turnAnim=null,turnCloseTimer=null,turnVoiceTimer=null,turnSpeech=null,turnRecordedAudio=null,turnTalking=false,turnEpoch=0;
 function chooseTurnCharacter(){if(!turnBag.length){turnBag=[0,1,2,3,4];for(let i=4;i>0;i--){let j=wheelRandom(i+1),t=turnBag[i];turnBag[i]=turnBag[j];turnBag[j]=t}if(turnBag[0]===turnLastCharacter){let t=turnBag[0];turnBag[0]=turnBag[1];turnBag[1]=t}}turnLastCharacter=turnBag.shift();return TURN_CHARACTERS[turnLastCharacter]}
 function quizTurnName(id){let raw=state.names[id]||'',n=winnerPhotoIndex(raw);return n<0?raw:['Ольга','Александр','Галина','Геннадий'][n]}
 function turnVoiceRestore(){turnVoiceDuck=1;applyMusicVolume();turnTalking=false}
-function speakQuizTurn(text,character,epoch){
+function speakBrowserQuizTurn(text,character,epoch){
  const note=$('turnVoiceNote');note.hidden=true;
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){note.hidden=false;return}
  try{
@@ -394,6 +394,21 @@ function speakQuizTurn(text,character,epoch){
   turnVoiceTimer=setTimeout(function(){if(epoch===turnEpoch&&!turnTalking&&turnSpeech){note.hidden=false;turnVoiceRestore()}},1800);
   window.speechSynthesis.cancel();window.speechSynthesis.speak(u);
  }catch(e){note.hidden=false;turnVoiceRestore()}
+}
+
+function stopTurnRecording(){let a=turnRecordedAudio;turnRecordedAudio=null;if(a){a.onplaying=a.onended=a.onerror=null;try{a.pause();a.currentTime=0}catch(e){}}}
+function speakQuizTurn(text,character,epoch){
+ const name=text.split(',')[0].trim(),idx=['Ольга','Александр','Галина','Геннадий'].indexOf(name),note=$('turnVoiceNote'),started=Date.now();note.hidden=true;
+ if(idx<0||!window.Audio){speakBrowserQuizTurn(text,character,epoch);return}
+ let a,failed=false;
+ function fallback(){if(failed||epoch!==turnEpoch)return;failed=true;clearTimeout(turnVoiceTimer);stopTurnRecording();turnVoiceRestore();speakBrowserQuizTurn(text,character,epoch)}
+ try{
+  a=new Audio('turn-voices/'+character.kind+'-'+idx+'.mp3');turnRecordedAudio=a;a.preload='auto';a.volume=1;
+  a.onplaying=function(){if(epoch!==turnEpoch||a!==turnRecordedAudio)return;clearTimeout(turnVoiceTimer);turnTalking=true;turnVoiceDuck=.23;applyMusicVolume();clearTimeout(turnCloseTimer);let dur=isFinite(a.duration)?a.duration:2.9;turnCloseTimer=setTimeout(function(){if(epoch===turnEpoch)closeTurnScene()},Math.max(4200-(Date.now()-started),Math.ceil(dur*1000)+350))};
+  a.onended=function(){if(epoch===turnEpoch&&a===turnRecordedAudio){stopTurnRecording();turnVoiceRestore()}};
+  a.onerror=fallback;turnVoiceTimer=setTimeout(fallback,2700);
+  let p=a.play();if(p&&typeof p.catch==='function')p.catch(fallback)
+ }catch(e){fallback()}
 }
 function turnRound(g,x,y,w,h,r,c){g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();g.fillStyle=c;g.fill()}
 function turnShade(g,x,y,r,c1,c2){let z=g.createRadialGradient(x-r*.36,y-r*.42,4,x,y,r);z.addColorStop(0,c1);z.addColorStop(1,c2);return z}
@@ -440,7 +455,7 @@ function turnSnow(g,t){
 function drawTurnCharacter(kind,t){let c=$('turnCanvas'),g=c.getContext&&c.getContext('2d');if(!g)return;g.clearRect(0,0,c.width,c.height);g.save();g.translate(240,240+Math.sin(t*3.1)*5);g.scale(.95,.95);if(kind==='frost')turnFrost(g,t);else if(kind==='maiden')turnMaiden(g,t);else if(kind==='deer')turnDeer(g,t);else turnSnow(g,t);g.restore()}
 function closeTurnScene(focus=true){
  turnEpoch++;clearTimeout(turnCloseTimer);clearTimeout(turnVoiceTimer);turnCloseTimer=turnVoiceTimer=null;
- if(turnAnim!==null){cancelAnimationFrame(turnAnim);turnAnim=null}if(turnSpeech&&window.speechSynthesis){try{window.speechSynthesis.cancel()}catch(e){}}turnSpeech=null;turnVoiceRestore();show('turnScene',false);
+ if(turnAnim!==null){cancelAnimationFrame(turnAnim);turnAnim=null}stopTurnRecording();if(turnSpeech&&window.speechSynthesis){try{window.speechSynthesis.cancel()}catch(e){}}turnSpeech=null;turnVoiceRestore();show('turnScene',false);
  if(focus){let b=$('board').querySelector('button:not(:disabled)')||$('specialTiles').querySelector('button:not(:disabled)');if(b)b.focus();else $('finish').focus()}
 }
 function announceQuizTurn(){
