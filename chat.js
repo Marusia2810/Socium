@@ -15,7 +15,7 @@
         <div class="socium-chat-tools"><span id="socium-chat-status" role="status">Загрузка…</span><button id="socium-chat-refresh" type="button" aria-label="Обновить сообщения">Обновить</button></div>
         <div id="socium-chat-messages" role="log" aria-label="Последние сообщения" aria-live="polite" tabindex="0"></div>
         <p id="socium-chat-notice" role="status" hidden></p>
-        <form id="socium-chat-form"><label for="socium-chat-input">Сообщение</label><textarea id="socium-chat-input" rows="2" maxlength="500" required placeholder="Напиши сообщение…"></textarea><div class="socium-chat-send-row"><span id="socium-chat-count">0 / 500</span><button id="socium-chat-send" type="submit">Отправить</button></div></form>
+        <form id="socium-chat-form"><label for="socium-chat-input">Сообщение</label><textarea id="socium-chat-input" rows="2" maxlength="5000" required placeholder="Напиши сообщение…"></textarea><div class="socium-chat-send-row"><span id="socium-chat-count">0 / 5000</span><button id="socium-chat-send" type="submit">Отправить</button></div></form>
         <p class="socium-chat-rule">Общайся уважительно. Не публикуй личные контакты и пароли.</p>
         </div><div id="socium-chat-direct-pane" hidden></div>
       </div>
@@ -53,7 +53,7 @@
   const dateText=value=>{const d=new Date(value);return Number.isNaN(d.getTime())?'':new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).format(d)};
   function status(text){el('status').textContent=text}
   function notice(text,error=false){const n=el('notice');n.textContent=text;n.hidden=!text;n.classList.toggle('error',error)}
-  function counter(){el('count').textContent=input.value.length+' / 500';el('send').disabled=!allowed()||busy||!input.value.trim()}
+  function counter(){el('count').textContent=input.value.length+' / 5000';el('send').disabled=!allowed()||busy||!input.value.trim()}
   function count(n){return Number.isSafeInteger(Number(n))&&Number(n)>0?Number(n):0}
   function badge(id,n){const b=el(id);n=count(n);b.hidden=!n;b.textContent=n>99?'99+':String(n);b.setAttribute('aria-label',n+' непрочитанных сообщений')}
   function paintUnread(){const students=teacher()?0:count(unread.students),teachers=teacherRoom()?count(unread.teachers):0,direct=Object.values(unread.direct||{}).reduce((a,b)=>a+count(b),0);badge('students-badge',students);badge('teachers-badge',teachers);badge('direct-badge',direct);badge('total-badge',students+teachers+direct);launcher.setAttribute('aria-label',students+teachers+direct?'Чат: '+(students+teachers+direct)+' непрочитанных сообщений':'Чат');window.SOCIUM_DM?.setUnread?.(unread.direct||{})}
@@ -181,7 +181,7 @@
   el('form').addEventListener('submit',async event=>{
     event.preventDefault();
     const body=input.value.trim();
-    if(!active()||busy||!body||body.length>500)return;
+    if(!active()||busy||!body||body.length>5000)return;
     const run=epoch,user=account.id,client=account.client;
     busy=true;counter();notice('');
     try{
