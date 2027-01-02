@@ -20,7 +20,7 @@
   const send=pane.querySelector('[data-dm-send]'),input=pane.querySelector('[data-dm-input]'),count=pane.querySelector('[data-dm-count]');
   if(send)send.disabled=busy||!draft.trim()||!!peer?.blocked;
   if(input)input.disabled=busy||!!peer?.blocked;
-  if(count)count.textContent=draft.length+' / 500';
+  if(count)count.textContent=draft.length+' / 5000';
   pane.querySelectorAll('button[data-dm-action="block"],button[data-dm-action="report"]').forEach(b=>b.disabled=busy);
  }
  function reset(){view++;flight=null;readFlight=null;busy=false;peer=null;screen='list';query='';rows=[];reported=new Set();draft='';status='';notice='';error=false;signature=''}
@@ -62,7 +62,7 @@
   if(screen==='list'){
    pane.innerHTML='<div class="socium-dm-bar"><div><h3>Личные сообщения</h3><span data-dm-status>'+esc(status||'Выбери собеседника')+'</span></div><button type="button" data-dm-action="refresh">Обновить</button></div><div class="socium-dm-search"><label for="socium-dm-search">Поиск участника</label><input id="socium-dm-search" data-dm-search placeholder="Имя участника" value="'+esc(query)+'" maxlength="80"></div><div class="socium-dm-list" data-dm-list>'+listMarkup()+'</div>'+feedback()+(mod()?'<button class="socium-dm-report-link" type="button" data-dm-action="moderation">Жалобы на личные сообщения</button>':'')+'<p class="socium-chat-rule">Доступ только у собеседников. Не делись адресами, контактами и паролями.</p>';
   } else if(screen==='conversation'&&peer){
-   pane.innerHTML='<div class="socium-dm-bar"><button type="button" data-dm-action="back" aria-label="Вернуться к участникам">‹ Назад</button><div class="socium-dm-peer-heading"><h3>'+esc(peer.display_name||'Участник')+'</h3><span data-dm-status>'+esc(status||'Личный диалог')+'</span></div><button type="button" data-dm-action="block">'+(peer.blocked?'Разблокировать':'Блокировать')+'</button></div><div class="socium-dm-messages" data-dm-messages role="log" aria-label="Личные сообщения" aria-live="polite">'+messageMarkup()+'</div>'+feedback()+'<form class="socium-dm-form" data-dm-form><label for="socium-dm-input">Сообщение</label><textarea id="socium-dm-input" data-dm-input rows="2" maxlength="500" required placeholder="'+(peer.blocked?'Собеседник заблокирован':'Напиши сообщение…')+'">'+esc(draft)+'</textarea><div class="socium-chat-send-row"><span data-dm-count>0 / 500</span><button type="submit" data-dm-send>Отправить</button></div></form><p class="socium-chat-rule">Жалоба передаёт модератору только выбранное сообщение.</p>';
+   pane.innerHTML='<div class="socium-dm-bar"><button type="button" data-dm-action="back" aria-label="Вернуться к участникам">‹ Назад</button><div class="socium-dm-peer-heading"><h3>'+esc(peer.display_name||'Участник')+'</h3><span data-dm-status>'+esc(status||'Личный диалог')+'</span></div><button type="button" data-dm-action="block">'+(peer.blocked?'Разблокировать':'Блокировать')+'</button></div><div class="socium-dm-messages" data-dm-messages role="log" aria-label="Личные сообщения" aria-live="polite">'+messageMarkup()+'</div>'+feedback()+'<form class="socium-dm-form" data-dm-form><label for="socium-dm-input">Сообщение</label><textarea id="socium-dm-input" data-dm-input rows="2" maxlength="5000" required placeholder="'+(peer.blocked?'Собеседник заблокирован':'Напиши сообщение…')+'">'+esc(draft)+'</textarea><div class="socium-chat-send-row"><span data-dm-count>0 / 5000</span><button type="submit" data-dm-send>Отправить</button></div></form><p class="socium-chat-rule">Жалоба передаёт модератору только выбранное сообщение.</p>';
    const log=pane.querySelector('[data-dm-messages]');if(log)log.scrollTop=log.scrollHeight;controls();
   } else if(screen==='moderation'&&mod()){
    pane.innerHTML='<div class="socium-dm-bar"><button type="button" data-dm-action="back">‹ Назад</button><h3>Жалобы</h3><button type="button" data-dm-action="refresh">Обновить</button></div><div class="socium-dm-list" data-dm-reports><p class="socium-chat-empty">Загружаем жалобы…</p></div>'+feedback()+'<p class="socium-chat-rule">Видны только сообщения, на которые участники пожаловались.</p>';
@@ -112,7 +112,7 @@
  });
  pane.addEventListener('submit',async e=>{
   if(!e.target.matches('[data-dm-form]'))return;e.preventDefault();
-  const body=draft.trim();if(!active()||busy||screen!=='conversation'||!peer||peer.blocked||!body||body.length>500)return;
+  const body=draft.trim();if(!active()||busy||screen!=='conversation'||!peer||peer.blocked||!body||body.length>5000)return;
   busy=true;controls();updateNotice('');const run=epoch,turn=view,user=account.id,client=account.client,target=peer.id;
   try{
    const {error}=await client.from('socium_dm_messages').insert({recipient_id:target,body});
