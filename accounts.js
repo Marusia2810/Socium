@@ -51,7 +51,23 @@
   };
   const roleLabel = () => ({super_admin:'ГЛАВНЫЙ АДМИНИСТРАТОР',admin:'АДМИНИСТРАТОР',moderator:'МОДЕРАТОР',teacher:'УЧИТЕЛЬ',member:'УЧАСТНИК'}[member?.role] || 'УЧАСТНИК');
   const canInvite = () => ['super_admin','admin'].includes(member?.role);
-  const syncChat = () => { const state={client,phase,id:accountId,role:member?.role,recovery}; window.SOCIUM_CHAT?.setAccount(state); window.SOCIUM_FEEDBACK?.setAccount(state); window.SOCIUM_DAILY?.setAccount(state); window.SOCIUM_CALENDAR?.setAccount(state); window.SOCIUM_EXAM_DOCUMENTS?.setAccount(state); const quizAccount={phase,id:accountId,client,recovery}; window.SOCIUM_QUIZ_ACCOUNT=quizAccount; window.SOCIUM_VOSHIKI?.setAccount(state); window.SOCIUM_TICKET_QUIZ_PROGRESS?.setAccount(quizAccount); };
+  // A browser-specific error in an optional feature must not interrupt verified sign-in.
+  function safeFeature(name,callback) {
+    try { callback(); } catch(error) { console.warn('SOCIUM feature '+name+' unavailable:',error); }
+  }
+  const syncChat = () => {
+    const state={client,phase,id:accountId,role:member?.role,recovery};
+    const quizAccount={phase,id:accountId,client,recovery};
+    window.SOCIUM_QUIZ_ACCOUNT=quizAccount;
+    for(const name of ['SOCIUM_CHAT','SOCIUM_FEEDBACK','SOCIUM_DAILY','SOCIUM_CALENDAR','SOCIUM_EXAM_DOCUMENTS','SOCIUM_VOSHIKI','SOCIUM_TICKET_QUIZ_PROGRESS']){
+      safeFeature(name,()=>window[name]?.setAccount(name==='SOCIUM_TICKET_QUIZ_PROGRESS'?quizAccount:state));
+    }
+  };
+  async function withDeadline(operation,ms=20000){
+    let timer;
+    try{return await Promise.race([operation,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error('profile_timeout')),ms);})]);}
+    finally{clearTimeout(timer);}
+  }
   const rosterRoles = {super_admin:'Главный администратор',admin:'Администратор',moderator:'Модератор',teacher:'Учитель',member:'Ученик'};
   const rosterStatuses = {joined:'Вход зарегистрирован',temporary:'Ожидает активации',expired:'Временный доступ истёк',activated:'Пароль установлен',confirmed:'Почта подтверждена',accepted:'Приглашение принято',invited:'Ожидает принятия',created:'Аккаунт создан',blocked:'Заблокирован',no_account:'Аккаунт не найден',no_access:'Доступ не выдан'};
   let rosterRequest = 0;
@@ -118,15 +134,15 @@
   function renderProfile() {
     homeOnScreen = false;
     updateAccessView();
-    window.SOCIUM_FEEDBACK?.leave();
-    window.SOCIUM_DAILY?.leave();
+    safeFeature('feedback leave',()=>window.SOCIUM_FEEDBACK?.leave());
+    safeFeature('daily leave',()=>window.SOCIUM_DAILY?.leave());
     syncChat();
     if (!client) {
       shell('06 / PERSONAL SPACE','Мой профиль','Система аккаунтов подготовлена, но ещё не подключена.', '<div class="content-card account-card"><h3>Сервер пока не настроен</h3><p>Твой прежний локальный прогресс сохранён. Личные аккаунты станут доступны после подключения защищённой базы данных.</p><div class="progress-track"><div class="progress-fill" style="width:'+guestProgress().filter(id=>coreIds.has(id)).length/213*100+'%"></div></div><p>'+guestProgress().filter(id=>coreIds.has(id)).length+' из 213 билетов изучено на этом устройстве</p></div>');
       return;
     }
     if (phase === 'loading') {
-      shell('06 / PERSONAL SPACE','Мой профиль','Проверяем защищённую сессию.', '<div class="content-card account-card" role="status">Загрузка профиля…</div>');
+      shell('06 / PERSONAL SPACE','Мой профиль','Проверяем защищённую сессию.', '<div class="content-card account-card" role="status"><p>Загрузка профиля…</p><p>Если загрузка долго не заканчивается, обнови страницу.</p><button class="account-outline" type="button" data-account-action="reload">Обновить страницу</button></div>');
       return;
     }
     if (phase === 'temporary') {
@@ -212,20 +228,20 @@
     }
     const id=session.user.id;
     phase='loading'; member=null; accountId=null; email=''; completed=[];
-    rerender();
     try {
-      const {data:verified,error:verifyError}=await client.auth.getUser();
+      rerender();
+      const {data:verified,error:verifyError}=await withDeadline(client.auth.getUser());
       if(turn!==generation)return;
       if(verifyError||verified?.user?.id!==id)throw new Error('session');
       const flag=verified.user.app_metadata?.socium_temp_access;
       if(flag&&typeof flag==='object'){
         temporaryAccess=flag;accountId=id;email=verified.user.email||'';phase='temporary';recovery=false;inviteArrival=false;linkType='';errorText='';notice='';render('profile');return;
       }
-      const [{data:profile,error:profileError},{data:roles,error:roleError},{data:rows,error:progressError}]=await Promise.all([
+      const [{data:profile,error:profileError},{data:roles,error:roleError},{data:rows,error:progressError}]=await withDeadline(Promise.all([
         client.from('profiles').select('id,display_name').eq('id',id).maybeSingle(),
         client.from('user_roles').select('role').eq('user_id',id),
         client.from('socium_progress').select('ticket_id').eq('user_id',id)
-      ]);
+      ]));
       if(turn!==generation)return;
       if(profileError||roleError||progressError)throw new Error('network');
       const role=['super_admin','admin','moderator','teacher','member'].find(r=>(roles||[]).some(row=>row.role===r));
@@ -241,15 +257,16 @@
       accountId=id;member={display_name:profile?.display_name || 'Участник',role};email=session.user.email||'';
       completed=[...new Set((rows||[]).map(r=>r.ticket_id))].filter(x=>validIds.has(x));
       phase='member';if(!linkError)errorText='';rerender();
-    } catch {
+    } catch(error) {
       if(turn!==generation)return;
       phase='error'; member=null;accountId=null;completed=guestProgress();
-      errorText='Не удалось загрузить личный профиль. Попробуй ещё раз.';
+      errorText=error?.message==='profile_timeout'?'Сервер слишком долго отвечает. Нажми «Повторить подключение» или обнови страницу.':'Не удалось загрузить личный профиль. Попробуй ещё раз.';
       rerender();
     }
   }
   rerender();
   if(client) {
+    setTimeout(()=>{if(phase==='loading'&&generation===0){phase='error';errorText='Не удалось проверить сохранённый сеанс. Нажми «Повторить подключение».';rerender();}},22000);
     client.auth.onAuthStateChange((event,session)=>{
       if(event==='USER_UPDATED')return;
       if(event==='TOKEN_REFRESHED' && !session?.user?.app_metadata?.socium_temp_access && phase==='member')return;
@@ -371,6 +388,7 @@
   document.addEventListener('click',async event=>{
     const control=event.target.closest('[data-account-action]');if(!control||!client)return;
     const action=control.dataset.accountAction;
+    if(action==='reload'){location.reload();return;}
     if(action==='copy-temp'||action==='hide-temp'){
       if(!canInvite()||phase!=='member'||page!=='profile')return;
       const field=document.getElementById('account-temp-copy');if(!field)return;
@@ -390,9 +408,12 @@
       else await loadAccount(null);
     }
     if(action==='refresh'||action==='retry') {
-      const {data,error}=await client.auth.getSession();
-      if(error){errorText='Не удалось проверить сеанс.';renderProfile();return;}
-      await loadAccount(data.session);
+      try {
+        const {data,error}=await withDeadline(client.auth.getSession());
+        if(error)throw error;
+        await loadAccount(data.session);
+      } catch {errorText='Не удалось проверить сеанс. Обнови страницу и попробуй снова.';renderProfile();}
+      return;
     }
     if(action==='import'&&phase==='member') {
       const user=accountId,run=generation;
