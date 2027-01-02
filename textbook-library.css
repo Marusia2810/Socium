@@ -23,3 +23,7 @@
 .textbook-link-primary{color:#fff;background:#263d54;border-color:#263d54}
 .textbook-link-primary:hover{background:#17283d;color:#fff}
 @media(max-width:640px){.textbook-controls{grid-template-columns:1fr;gap:12px}.textbook-card{padding:18px}.textbook-card h3{font-size:24px}.textbook-section-title{font-size:23px}.textbook-links{align-items:stretch}.textbook-link{justify-content:space-between}}
+
+.textbook-lecture-section{margin:40px 0 32px}.textbook-lecture-heading{font:600 clamp(25px,3vw,34px)/1.25 "Playfair Display",Georgia,serif;color:#17283d;margin:0 0 24px;padding-bottom:14px;border-bottom:2px solid #263d54}.textbook-lecture-section .textbook-card[data-book-id="lecture-philosophy"]{width:100%;max-width:none}.textbook-lecture-section .textbook-links{gap:9px}
+
+.textbook-lecture-section .textbook-grid{grid-template-columns:minmax(0,1fr)}
