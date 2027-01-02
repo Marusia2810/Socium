@@ -32,3 +32,12 @@
 .socium-dm-search input:focus-visible{outline:2px solid #9d8158;outline-offset:2px}
 @media(max-width:600px){.socium-dm-search input,.socium-dm-form textarea{font-size:16px}}
 @media(max-height:500px){.socium-chat-tabs button{padding:6px}.socium-dm-bar{padding:5px 9px}.socium-dm-form textarea{min-height:42px}.socium-dm-form{padding:5px 9px 2px}.socium-dm-search{padding:5px 9px}}
+
+/* Private saved-message conversation. */
+.socium-dm-person.socium-dm-saved{background:#f7f0df;border-color:#c9b57e;margin-bottom:4px}
+.socium-dm-saved .socium-dm-avatar{background:#263d54;color:#f5e6ae;font-size:19px}
+.socium-dm-saved:hover{background:#f0e5c9}
+.socium-dm-saved-pages{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;border-bottom:1px solid var(--chat-line);font:500 12px "DM Sans",sans-serif}
+.socium-dm-saved-pages[hidden]{display:none}
+.socium-dm-saved-pages button{color:#263d54;background:transparent;border:1px solid #d5d0c6;padding:6px;cursor:pointer;font:600 11px "DM Sans",sans-serif}
+.socium-dm-saved-pages button:disabled{opacity:.45;cursor:default}
