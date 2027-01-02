@@ -52,6 +52,11 @@
       access:'Учебник и ответы к задачам на сайте книги',
       links:[{label:'Читать учебник и задачи',url:'https://azy-economiki.ru/'}]
     }
+,
+    {"id":"lecture-politology","subject":"Политология","author":"Видеолекции","title":"Курс лекций по политологии","edition":"Дополнительные материалы · VK","description":"Курс лекций для подготовки по политологии.","topics":"Политология","access":"Переход к плейлисту ВКонтакте","links":[{"label":"Смотреть курс","url":"https://vk.com/video/playlist/-140355142_140"}],"kind":"lecture"},
+    {"id":"lecture-sociology","subject":"Социология","author":"Видеолекции","title":"Курс лекций по социологии","edition":"Дополнительные материалы · VK","description":"Лекции для подготовки по социологии.","topics":"Социология","access":"Переход к плейлисту ВКонтакте","links":[{"label":"Смотреть лекции","url":"https://vk.com/video/playlist/-140355142_72"}],"kind":"lecture"},
+    {"id":"lecture-culture","subject":"Культурология","author":"Курс Куренного","title":"Культурология","edition":"Дополнительные материалы · VK","description":"Курс лекций Куренного. Дополнительно рекомендуется разбирать задания прошлых лет.","topics":"Культурология","access":"Переход к плейлисту ВКонтакте","links":[{"label":"Смотреть курс","url":"https://vk.com/video/playlist/-140355142_74"}],"kind":"lecture"},
+    {"id":"lecture-philosophy","subject":"Философия","author":"Курс ВШЭ","title":"Курс лекций по философии","edition":"Дополнительные материалы · VK","description":"Подборка материалов курса ВШЭ, полезная также для подготовки к ААТ.","topics":"Философия, ААТ, история общественной мысли","access":"16 материалов в исходной последовательности","links":[{"label":"Материал 1","url":"https://vk.com/wall-140355142_7267"},{"label":"Материал 2","url":"https://vk.com/wall-140355142_7288"},{"label":"Материал 3","url":"https://vk.com/wall-140355142_7318"},{"label":"Материал 4","url":"https://vk.com/wall-140355142_7352"},{"label":"Материал 5","url":"https://vk.com/wall-140355142_7366"},{"label":"Материал 6","url":"https://vk.com/wall-140355142_7421"},{"label":"Материал 7","url":"https://vk.com/wall-140355142_7439"},{"label":"Материал 8","url":"https://vk.com/wall-140355142_7544"},{"label":"Материал 9","url":"https://vk.com/wall-140355142_7563"},{"label":"Материал 10","url":"https://vk.com/wall-140355142_7607"},{"label":"Материал 11","url":"https://vk.com/wall-140355142_7622"},{"label":"Материал 12","url":"https://vk.com/wall-140355142_7627"},{"label":"Материал 13","url":"https://vk.com/wall-140355142_7629"},{"label":"Материал 14","url":"https://vk.com/wall-140355142_7632"},{"label":"Материал 15","url":"https://vk.com/wall-140355142_7643"},{"label":"Материал 16","url":"https://vk.com/wall-140355142_7646"}],"kind":"lecture"}
   ];
   const disciplines = [...new Set(books.map(b=>b.subject))];
   const clean = value => escapeHTML(String(value ?? ''));
@@ -78,15 +83,19 @@
       return (!filter.value || book.subject===filter.value) && tokens.every(token=>text.includes(token));
     });
     count.textContent='Найдено: '+matches.length+' из '+books.length;
-    list.innerHTML=matches.length ? disciplines.map(subject=>{
-      const subset=matches.filter(b=>b.subject===subject);
-      return subset.length?'<section class="textbook-section"><h2 class="textbook-section-title">'+clean(subject)+'</h2><div class="content-grid textbook-grid">'+subset.map(card).join('')+'</div></section>':'';
-    }).join(''):'<p class="empty">Ничего не найдено. Попробуй другое название, автора или дисциплину.</p>';
+    function groups(items){
+      return disciplines.map(subject=>{
+        const subset=items.filter(b=>b.subject===subject);
+        return subset.length?'<section class="textbook-section"><h2 class="textbook-section-title">'+clean(subject)+'</h2><div class="content-grid textbook-grid">'+subset.map(card).join('')+'</div></section>':'';
+      }).join('');
+    }
+    const textbooks=matches.filter(b=>b.kind!=='lecture'),lectures=matches.filter(b=>b.kind==='lecture');
+    list.innerHTML=matches.length?groups(textbooks)+(lectures.length?'<section class="textbook-lecture-section"><h2 class="textbook-lecture-heading">Дополнительные материалы и курсы лекций</h2>'+groups(lectures)+'</section>':''):'<p class="empty">Ничего не найдено. Попробуй другое название, автора или дисциплину.</p>';
   }
   function renderCatalogue() {
     document.querySelectorAll('.nav-link').forEach(b=>b.classList.toggle('active',b.dataset.page==='library'));
     document.getElementById('nav')?.classList.remove('open');
-    shell('04 / LIBRARY','Библиотека','Учебники и пособия, на которые мы опирались при составлении билетов.',
+    shell('04 / LIBRARY','Библиотека','Учебники, пособия и дополнительные курсы для подготовки к олимпиадам.',
       '<div class="textbook-controls"><label>Поиск по библиотеке<input id="textbook-search" type="search" placeholder="Автор, название или тема"></label><label>Дисциплина<select id="textbook-discipline"><option value="">Все дисциплины</option>'+disciplines.map(subject=>'<option value="'+clean(subject)+'">'+clean(subject)+'</option>').join('')+'</select></label></div>'+
       '<p id="textbook-count" class="textbook-count" aria-live="polite"></p><div id="textbook-results"></div>');
     document.getElementById('textbook-search').addEventListener('input',updateCatalogue);
