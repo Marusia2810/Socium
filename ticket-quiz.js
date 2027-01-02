@@ -56,9 +56,19 @@
     const items=SOCIUM_TICKET_QUIZZES[id].flatMap((q,i)=>state.answers[i]===q.a?[id+':'+i]:[]);
     window.SOCIUM_VOSHIKI?.award('quiz',items);
   }
+  let backfillRun=0;
   function backfillVoshiki(){
-    if(!scope?.startsWith('member:'))return;
-    for(const id of Object.keys(SOCIUM_TICKET_QUIZZES))creditVoshiki(id,stateFor(id));
+    const run=++backfillRun,account=scope;
+    if(!account?.startsWith('member:'))return;
+    const ids=Object.keys(SOCIUM_TICKET_QUIZZES);
+    let offset=0;
+    function chunk(){
+      if(run!==backfillRun||scope!==account)return;
+      const end=Math.min(offset+20,ids.length);
+      for(;offset<end;offset++)creditVoshiki(ids[offset],stateFor(ids[offset]));
+      if(offset<ids.length)setTimeout(chunk,50);
+    }
+    setTimeout(chunk,50);
   }
   function render(section,id,focusResult=false){
     const questions=SOCIUM_TICKET_QUIZZES[id];
