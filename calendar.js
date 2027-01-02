@@ -4,7 +4,8 @@
  const root=()=>document.getElementById('socium-calendar');
  const esc=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
  const knownExams={'sep2026':'7–13 сентября 2026','octearly2026':'9 октября 2026','oct2026':'29 октября — 4 ноября 2026','nov2026':'27 ноября — 3 декабря 2026','dec2026':'29 декабря 2026'};
- const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Moscow',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+ // Moscow is UTC+3; an ISO date avoids unsupported Swedish locale formats on Smart TVs.
+ const today=()=>new Date(Date.now()+3*60*60*1000).toISOString().slice(0,10);
  const iso=(y,m,d)=>new Date(Date.UTC(y,m,d)).toISOString().slice(0,10);
  const monthParts=()=>[Number(month.slice(0,4)),Number(month.slice(5,7))-1];
  function monthDays(y,m){const offset=(new Date(Date.UTC(y,m,1)).getUTCDay()+6)%7;const count=new Date(Date.UTC(y,m+1,0)).getUTCDate();return [...Array(offset).fill(null),...Array.from({length:count},(_,i)=>iso(y,m,i+1)),...Array((7-(offset+count)%7)%7).fill(null)]}
